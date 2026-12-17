@@ -1,0 +1,21 @@
+{
+  "name": "borrowing-power",
+  "private": true,
+  "description": "Borrowing power calculator with an AI assistant",
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
+    "dev:api": "pnpm --filter @bp/api start:dev",
+    "dev:web": "pnpm --filter @bp/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
+  }
+}

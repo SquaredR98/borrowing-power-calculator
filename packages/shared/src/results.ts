@@ -1,3 +1,5 @@
+import type { LenderRules } from './lender.js';
+
 /**
  * What the calculator returns for one lender (brief section 3, steps 1–6).
  * Every intermediate value is included so the UI and the AI assistant can
@@ -8,6 +10,8 @@ export type LimitApplied = 'servicing' | 'dti';
 export interface LenderResult {
   lenderId: string;
   lenderName: string;
+  /** The rules this result was calculated with (a snapshot, so saved results stay explainable). */
+  rules: LenderRules;
 
   /** Step 1: the lender's minimum for this household (base + dependants). */
   minimumLivingExpenses: number;

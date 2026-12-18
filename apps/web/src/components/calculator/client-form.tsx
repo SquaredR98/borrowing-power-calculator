@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { cn } from '@/lib/utils';
 import { NumberField } from './number-field';
 
 /** Form state is the schema input; blank numeric fields stay undefined until filled in. */
@@ -43,46 +44,62 @@ export const EXAMPLE_CLIENT: ClientInput = {
   loanTermYears: 30,
 };
 
-/** Every numeric field, grouped the way a broker thinks about a client. */
+type NumericField = Exclude<keyof ClientInput, 'applicantType' | 'dependants'>;
+
+/**
+ * Every numeric field, grouped the way a broker thinks about a client.
+ * To add an input: add it to the shared schema, then add one line here.
+ */
 const SECTIONS: {
   title: string;
-  fields: {
-    name: Exclude<keyof ClientInput, 'applicantType'>;
-    label: string;
-    unit?: string;
-    money?: boolean;
-    hint?: string;
-  }[];
+  fields: { name: NumericField; label: string; unit: string; money: boolean; hint?: string; wide?: boolean }[];
 }[] = [
   {
     title: 'Income',
     fields: [
-      { name: 'netMonthlyIncome', label: 'Net income (after tax)', unit: '/ month', money: true, hint: 'All applicants combined' },
-      { name: 'grossAnnualIncome', label: 'Gross income (before tax)', unit: '/ year', money: true, hint: 'All applicants combined' },
-      { name: 'rentalMonthlyIncome', label: 'Rental income', unit: '/ month', money: true, hint: 'From investment properties' },
+      { name: 'netMonthlyIncome', label: 'Net income', unit: '/ mo', money: true, hint: 'After tax, all applicants' },
+      { name: 'grossAnnualIncome', label: 'Gross income', unit: '/ yr', money: true, hint: 'Before tax, all applicants' },
+      { name: 'rentalMonthlyIncome', label: 'Rental income', unit: '/ mo', money: true, hint: 'From investment properties' },
     ],
   },
   {
     title: 'Expenses and debts',
     fields: [
-      { name: 'declaredMonthlyExpenses', label: 'Declared living expenses', unit: '/ month', money: true },
-      { name: 'existingMonthlyRepayments', label: 'Existing loan repayments', unit: '/ month', money: true, hint: 'Car, personal and other home loans' },
-      { name: 'existingLoanBalances', label: 'Existing loan balances', unit: 'total', money: true },
-      { name: 'creditCardLimits', label: 'Credit card limits', unit: 'total', money: true, hint: 'The limits, not the amount owed' },
+      { name: 'declaredMonthlyExpenses', label: 'Living expenses', unit: '/ mo', money: true, hint: 'As declared by the client' },
+      { name: 'existingMonthlyRepayments', label: 'Loan repayments', unit: '/ mo', money: true, hint: 'Car, personal, other home loans' },
+      { name: 'existingLoanBalances', label: 'Loan balances', unit: 'total', money: true, hint: 'Owed on those loans' },
+      { name: 'creditCardLimits', label: 'Credit card limits', unit: 'total', money: true, hint: 'Limits, not balances' },
     ],
   },
   {
     title: 'New loan',
-    fields: [{ name: 'loanTermYears', label: 'Loan term', unit: 'years' }],
+    fields: [{ name: 'loanTermYears', label: 'Loan term', unit: 'years', money: false }],
   },
 ];
 
 interface ClientFormProps {
   onSubmit: (input: ClientInput) => Promise<FieldError[] | void>;
   submitting: boolean;
+  className?: string;
 }
 
-export function ClientForm({ onSubmit, submitting }: ClientFormProps) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="grid gap-4 @[22rem]:grid-cols-2">
+      <legend className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        {title}
+      </legend>
+      {children}
+    </fieldset>
+  );
+}
+
+/**
+ * The client details form. Layout:
+ *  - fields scroll; the action bar stays pinned to the bottom (sidebar on desktop, viewport on mobile);
+ *  - fields go two-up when the *form's own width* allows (container query), not the screen's.
+ */
+export function ClientForm({ onSubmit, submitting, className }: ClientFormProps) {
   const form = useForm<FormValues, unknown, ClientInput>({
     // The same zod schema the API uses, so browser and server agree on what's valid.
     resolver: zodResolver(ClientInputSchema),
@@ -99,90 +116,96 @@ export function ClientForm({ onSubmit, submitting }: ClientFormProps) {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(submit)} noValidate className="grid gap-6">
-      <fieldset className="grid gap-4">
-        <legend className="mb-3 text-sm font-semibold">Household</legend>
-        <Controller
-          control={form.control}
-          name="applicantType"
-          render={({ field }) => (
-            <div className="grid gap-1.5">
-              <Label id="applicant-type-label">Applicants</Label>
-              <RadioGroup
-                aria-labelledby="applicant-type-label"
-                value={field.value}
-                onValueChange={(v) => field.onChange(v)}
-                className="grid grid-cols-2 gap-2"
-              >
-                {(['single', 'couple'] as const).map((type) => (
-                  <Label
-                    key={type}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-normal capitalize has-data-checked:border-primary has-data-checked:bg-primary/5"
-                  >
-                    <RadioGroupItem value={type} />
-                    {type}
-                  </Label>
-                ))}
-              </RadioGroup>
-            </div>
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="dependants"
-          render={({ field, fieldState }) => (
-            <NumberField
-              label="Dependants"
-              integer
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-      </fieldset>
-
-      {SECTIONS.map((section) => (
-        <fieldset key={section.title} className="grid gap-4">
-          <legend className="mb-3 text-sm font-semibold">{section.title}</legend>
-          {section.fields.map((f) => (
-            <Controller
-              key={f.name}
-              control={form.control}
-              name={f.name}
-              render={({ field, fieldState }) => (
-                <NumberField
-                  label={f.label}
-                  unit={f.unit}
-                  prefix={f.money ? '$' : undefined}
-                  hint={f.hint}
-                  integer={!f.money}
+    <form
+      onSubmit={form.handleSubmit(submit)}
+      noValidate
+      aria-label="Client details"
+      className={cn('flex flex-col', className)}
+    >
+      <div className="@container grid gap-7 px-4 py-5 sm:px-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+        <Section title="Household">
+          <Controller
+            control={form.control}
+            name="applicantType"
+            render={({ field }) => (
+              <div className="grid gap-1.5">
+                <Label id="applicant-type-label">Applicants</Label>
+                <RadioGroup
+                  aria-labelledby="applicant-type-label"
                   value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
-          ))}
-        </fieldset>
-      ))}
+                  onValueChange={(v) => field.onChange(v)}
+                  className="grid grid-cols-2 gap-0"
+                >
+                  {(['single', 'couple'] as const).map((type) => (
+                    <Label
+                      key={type}
+                      className="flex h-8 cursor-pointer items-center gap-2 border px-2.5 font-normal capitalize -ml-px first:ml-0 has-data-checked:z-10 has-data-checked:border-foreground has-data-checked:bg-foreground has-data-checked:text-background has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                    >
+                      <RadioGroupItem value={type} className="sr-only" />
+                      {type}
+                    </Label>
+                  ))}
+                </RadioGroup>
+              </div>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="dependants"
+            render={({ field, fieldState }) => (
+              <NumberField
+                label="Dependants"
+                integer
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+        </Section>
 
-      {form.formState.errors.root && (
-        <p role="alert" className="text-sm text-destructive">
-          {form.formState.errors.root.message}
-        </p>
-      )}
+        {SECTIONS.map((section) => (
+          <Section key={section.title} title={section.title}>
+            {section.fields.map((f) => (
+              <Controller
+                key={f.name}
+                control={form.control}
+                name={f.name}
+                render={({ field, fieldState }) => (
+                  <NumberField
+                    label={f.label}
+                    unit={f.unit}
+                    prefix={f.money ? '$' : undefined}
+                    hint={f.hint}
+                    integer={!f.money}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+            ))}
+          </Section>
+        ))}
 
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={submitting} className="flex-1">
-          {submitting ? 'Calculating…' : 'Calculate borrowing power'}
+        {form.formState.errors.root && (
+          <p role="alert" className="text-sm text-destructive">
+            {form.formState.errors.root.message}
+          </p>
+        )}
+      </div>
+
+      {/* Pinned action bar: bottom of the sidebar on desktop, bottom of the screen on mobile. */}
+      <div className="sticky bottom-0 z-20 flex gap-2 border-t bg-background px-4 py-3 sm:px-6">
+        <Button type="submit" size="lg" disabled={submitting} className="flex-1">
+          {submitting ? 'Calculating…' : 'Calculate'}
         </Button>
-        <Button type="button" variant="outline" onClick={() => form.reset(EXAMPLE_CLIENT)}>
-          Load example
+        <Button type="button" size="lg" variant="outline" onClick={() => form.reset(EXAMPLE_CLIENT)}>
+          Example
         </Button>
-        <Button type="button" variant="ghost" onClick={() => form.reset(EMPTY)}>
+        <Button type="button" size="lg" variant="ghost" onClick={() => form.reset(EMPTY)}>
           Clear
         </Button>
       </div>

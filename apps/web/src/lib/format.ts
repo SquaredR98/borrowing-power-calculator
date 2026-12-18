@@ -27,3 +27,8 @@ export function formatCurrencyCents(amount: number): string {
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat('en-AU', { maximumFractionDigits: 2 }).format(value);
 }
+
+/** 6.09 → "6.09%", 3 → "3%" */
+export function formatPercent(pct: number): string {
+  return `${new Intl.NumberFormat('en-AU', { maximumFractionDigits: 2 }).format(pct)}%`;
+}

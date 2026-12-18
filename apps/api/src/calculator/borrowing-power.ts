@@ -79,6 +79,7 @@ export function calculateForLender(input: ClientInput, lender: LenderRules): Len
   return {
     lenderId: lender.id,
     lenderName: lender.name,
+    rules: lender,
     minimumLivingExpenses: minimum,
     livingExpensesUsed: livingExpensesUsed(input, lender),
     usedLenderMinimum: minimum > input.declaredMonthlyExpenses,

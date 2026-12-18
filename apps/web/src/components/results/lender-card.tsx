@@ -11,7 +11,7 @@ export function LenderCard({ result, isBest }: { result: LenderResult; isBest: b
     <article
       aria-label={`${result.lenderName}${isBest ? ', highest offer' : ''}`}
       className={cn(
-        'relative flex flex-col gap-4 border bg-card p-5',
+        'relative flex flex-col gap-4 border bg-card p-4 @3xl:p-5',
         isBest && 'border-foreground ring-1 ring-foreground',
       )}
     >
@@ -21,7 +21,7 @@ export function LenderCard({ result, isBest }: { result: LenderResult; isBest: b
       </header>
 
       <div>
-        <p className={cn('text-3xl font-semibold tracking-tight tabular-nums', zero && 'text-muted-foreground')}>
+        <p className={cn('text-2xl font-semibold tracking-tight tabular-nums @3xl:text-3xl', zero && 'text-muted-foreground')}>
           {formatCurrency(result.maxBorrowing)}
         </p>
         <p className="text-xs text-muted-foreground">Maximum borrowing</p>

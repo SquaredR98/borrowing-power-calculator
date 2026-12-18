@@ -48,11 +48,11 @@ export function ResultsPanel({ comparison, input, stale }: ResultsPanelProps) {
     <div className={cn('grid gap-8 transition-opacity', stale && 'opacity-50')} aria-busy={stale}>
       <Summary comparison={comparison} />
 
-      <section aria-labelledby="comparison-heading" className="grid gap-3">
+      <section aria-labelledby="comparison-heading" className="@container grid gap-3">
         <h2 id="comparison-heading" className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Lender comparison
         </h2>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 @lg:grid-cols-3">
           {comparison.results.map((r) => (
             <LenderCard key={r.lenderId} result={r} isBest={comparison.bestLenderIds.includes(r.lenderId)} />
           ))}

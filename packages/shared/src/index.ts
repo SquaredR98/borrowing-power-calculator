@@ -3,3 +3,4 @@ export * from './lender.js';
 export * from './results.js';
 export * from './api.js';
 export * from './scenario.js';
+export * from './assistant.js';

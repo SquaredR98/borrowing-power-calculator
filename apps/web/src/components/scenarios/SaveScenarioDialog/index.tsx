@@ -14,6 +14,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+import styles from './styles.module.css';
+
 export type SaveMode = 'update' | 'create';
 
 interface SaveScenarioDialogProps {
@@ -70,7 +72,7 @@ function SaveForm({
         e.preventDefault();
         void save(editing ? 'update' : 'create');
       }}
-      className="grid gap-4"
+      className={styles.form}
     >
       <DialogHeader>
         <DialogTitle>{editing ? 'Save changes' : 'Save scenario'}</DialogTitle>
@@ -78,7 +80,7 @@ function SaveForm({
           Saves the client&apos;s details and recalculates the results on the server.
         </DialogDescription>
       </DialogHeader>
-      <div className="grid gap-1.5">
+      <div className={styles.field}>
         <Label htmlFor="scenario-name">Scenario name</Label>
         <Input
           id="scenario-name"
@@ -91,7 +93,7 @@ function SaveForm({
           aria-describedby={error ? 'scenario-name-error' : undefined}
         />
         {error && (
-          <p id="scenario-name-error" role="alert" className="text-xs text-destructive">
+          <p id="scenario-name-error" role="alert" className={styles.error}>
             {error}
           </p>
         )}

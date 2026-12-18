@@ -1,0 +1,55 @@
+/* ScenariosSheet. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+/* Width comes from the Sheet component itself (3/4 of the screen on phones, 24rem from sm up). */
+.sheet {
+  @apply gap-0;
+}
+
+.header {
+  @apply border-b;
+}
+
+.list {
+  @apply flex-1 overflow-y-auto;
+}
+
+.message {
+  @apply p-4 text-sm text-muted-foreground;
+}
+
+.error {
+  @apply m-4 w-auto;
+}
+
+.items {
+  @apply divide-y;
+}
+
+.item {
+  @apply flex items-stretch;
+}
+
+.itemActive {
+  @apply bg-muted;
+}
+
+.open {
+  @apply min-w-0 flex-1 px-4 py-3 text-left hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none;
+}
+
+.name {
+  @apply block truncate font-medium;
+}
+
+.best {
+  @apply block text-xs text-muted-foreground tabular-nums;
+}
+
+.date {
+  @apply block text-xs text-muted-foreground;
+}
+
+.actions {
+  @apply flex items-center pr-2;
+}

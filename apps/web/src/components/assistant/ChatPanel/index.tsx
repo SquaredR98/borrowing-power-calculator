@@ -16,8 +16,9 @@ import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-import { AnthropicKeyForm } from './anthropic-key-form';
-import { EvidenceView } from './evidence-view';
+import { AnthropicKeyForm } from '../AnthropicKeyForm';
+import { EvidenceView } from '../EvidenceView';
+import styles from './styles.module.css';
 
 /** The example questions from the brief, offered as one-tap starters. */
 const SUGGESTIONS = [
@@ -125,15 +126,12 @@ export function ChatPanel({
   }
 
   return (
-    <section
-      aria-label="Ask about this scenario"
-      className={cn('flex min-h-0 flex-col bg-muted/30', className)}
-    >
-      <header className="flex items-start gap-2 border-b bg-background px-4 py-3">
-        <Sparkles aria-hidden className="mt-0.5 size-4" />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold">Ask about this scenario</h2>
-          <p className="truncate text-xs text-muted-foreground">
+    <section aria-label="Ask about this scenario" className={cn(styles.panel, className)}>
+      <header className={styles.header}>
+        <Sparkles aria-hidden className={styles.headerIcon} />
+        <div className={styles.headerText}>
+          <h2 className={styles.title}>Ask about this scenario</h2>
+          <p className={styles.model}>
             {status === null ? 'Checking…' : (modelLabel ?? 'Add your Anthropic API key to start')}
           </p>
         </div>
@@ -163,21 +161,21 @@ export function ChatPanel({
         />
       )}
 
-      <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div className={styles.messages} aria-live="polite">
         {entries.length === 0 && (
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">
+          <div className={styles.intro}>
+            <p className={styles.muted}>
               Ask in plain English. Every number comes from the calculator, and the figures behind
               each answer are shown so you can check them.
             </p>
-            <div className="grid gap-2">
+            <div className={styles.suggestions}>
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
                   type="button"
                   disabled={!canAsk || pending}
                   onClick={() => void ask(s)}
-                  className="border bg-background px-3 py-2 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  className={styles.suggestion}
                 >
                   {s}
                 </button>
@@ -189,7 +187,7 @@ export function ChatPanel({
         {entries.map((e, i) => {
           if (e.role === 'user') {
             return (
-              <p key={i} className="ml-8 bg-foreground px-3 py-2 text-sm text-background">
+              <p key={i} className={styles.question}>
                 {e.content}
               </p>
             );
@@ -197,12 +195,12 @@ export function ChatPanel({
           if (e.role === 'error') {
             return (
               <Alert key={i} variant="destructive">
-                <AlertDescription className="grid gap-2">
+                <AlertDescription className={styles.errorBody}>
                   <span>{e.message}</span>
                   <Button
                     size="sm"
                     variant="outline"
-                    className="justify-self-start"
+                    className={styles.retry}
                     onClick={() => void ask(e.question)}
                   >
                     Try again
@@ -213,14 +211,11 @@ export function ChatPanel({
           }
           const { reply } = e;
           return (
-            <div key={i} className="mr-4 space-y-2">
-              <p className="text-sm whitespace-pre-line">{reply.message}</p>
+            <div key={i} className={styles.answer}>
+              <p className={styles.answerText}>{reply.message}</p>
               {reply.unverifiedNumbers.length > 0 && (
-                <p
-                  role="note"
-                  className="flex gap-1.5 border border-amber-500/50 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200"
-                >
-                  <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                <p role="note" className={styles.warning}>
+                  <AlertTriangle aria-hidden className={styles.warningIcon} />
                   <span>
                     Check {reply.unverifiedNumbers.join(', ')}:{' '}
                     {reply.unverifiedNumbers.length > 1 ? 'these did' : 'this did'} not come from
@@ -231,7 +226,7 @@ export function ChatPanel({
               {reply.evidence.map((ev, j) => (
                 <EvidenceView key={j} evidence={ev} />
               ))}
-              <p className="text-[11px] text-muted-foreground">
+              <p className={styles.meta}>
                 {reply.model} · {(reply.durationMs / 1000).toFixed(1)}s
                 {reply.evidence.length === 0 && ' · answered from the results on screen'}
               </p>
@@ -240,10 +235,10 @@ export function ChatPanel({
         })}
 
         {pending && (
-          <p className="text-sm text-muted-foreground">
+          <p className={styles.muted}>
             Working it out with the calculator…
             {!usingClaude && (
-              <span className="block text-xs">A local model can take a few seconds.</span>
+              <span className={styles.pendingHint}>A local model can take a few seconds.</span>
             )}
           </p>
         )}
@@ -255,9 +250,9 @@ export function ChatPanel({
           e.preventDefault();
           void ask(draft);
         }}
-        className="flex gap-2 border-t bg-background p-3"
+        className={styles.composer}
       >
-        <label htmlFor="assistant-question" className="sr-only">
+        <label htmlFor="assistant-question" className={styles.visuallyHidden}>
           Your question
         </label>
         <textarea
@@ -276,7 +271,7 @@ export function ChatPanel({
               void ask(draft);
             }
           }}
-          className="min-h-0 flex-1 resize-none border bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+          className={styles.textarea}
         />
         <Button
           type="submit"

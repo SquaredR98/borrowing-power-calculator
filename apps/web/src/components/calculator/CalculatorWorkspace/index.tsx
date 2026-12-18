@@ -5,10 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { BorrowingComparison, ClientInput, FieldError, Scenario } from '@bp/shared';
 
-import { ChatPanel } from '@/components/assistant/chat-panel';
-import { ResultsPanel } from '@/components/results/results-panel';
-import { SaveScenarioDialog, type SaveMode } from '@/components/scenarios/save-scenario-dialog';
-import { ScenariosSheet } from '@/components/scenarios/scenarios-sheet';
+import { ChatPanel } from '@/components/assistant/ChatPanel';
+import { ResultsPanel } from '@/components/results/ResultsPanel';
+import { SaveScenarioDialog, type SaveMode } from '@/components/scenarios/SaveScenarioDialog';
+import { ScenariosSheet } from '@/components/scenarios/ScenariosSheet';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -17,7 +17,8 @@ import { api, ApiError } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-import { ClientForm } from './client-form';
+import { ClientForm } from '../ClientForm';
+import styles from './styles.module.css';
 
 /** Which step a phone shows. Desktop always shows both side by side. */
 type MobileStep = 'form' | 'results';
@@ -176,18 +177,13 @@ export function CalculatorWorkspace() {
   );
 
   return (
-    <div className="min-h-dvh lg:grid lg:h-dvh lg:grid-cols-[minmax(22rem,1fr)_2fr]">
-      <aside
-        className={cn(
-          'flex flex-col bg-background lg:h-dvh lg:border-r',
-          step === 'results' && 'max-lg:hidden',
-        )}
-      >
-        <header className="flex items-start gap-2 border-b px-4 py-4 sm:px-6">
-          <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted-foreground lg:hidden">Step 1 of 2</p>
-            <h1 className="font-semibold tracking-tight">Borrowing power</h1>
-            <p className="truncate text-xs text-muted-foreground">
+    <div className={styles.layout}>
+      <aside className={cn(styles.sidebar, step === 'results' && styles.hiddenOnMobile)}>
+        <header className={styles.sidebarHeader}>
+          <div className={styles.brand}>
+            <p className={styles.step}>Step 1 of 2</p>
+            <h1 className={styles.title}>Borrowing power</h1>
+            <p className={styles.subtitle}>
               {scenario
                 ? `Editing: ${scenario.name}`
                 : 'Enter the client’s details to compare lenders.'}
@@ -201,7 +197,7 @@ export function CalculatorWorkspace() {
           </Button>
         </header>
         {error && (
-          <Alert variant="destructive" className="mx-4 mt-4 w-auto sm:mx-6 lg:hidden">
+          <Alert variant="destructive" className={styles.mobileError}>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -210,31 +206,31 @@ export function CalculatorWorkspace() {
           initialValues={formSeed.values}
           onSubmit={calculate}
           submitting={submitting}
-          className="flex-1 lg:min-h-0"
+          className={styles.form}
         />
       </aside>
 
-      <main className={cn('lg:flex lg:h-dvh lg:min-w-0', step === 'form' && 'max-lg:hidden')}>
-        <div aria-live="polite" className="min-w-0 flex-1 lg:overflow-y-auto">
-          <div className="sticky top-0 z-20 flex items-center gap-2 border-b bg-background px-2 py-2 lg:hidden">
+      <main className={cn(styles.main, step === 'form' && styles.hiddenOnMobile)}>
+        <div aria-live="polite" className={styles.resultsScroll}>
+          <div className={styles.mobileBar}>
             <Button variant="ghost" onClick={() => setStep('form')}>
               <ArrowLeft aria-hidden /> Edit details
             </Button>
-            <span className="ml-auto pr-2 text-xs text-muted-foreground">Step 2 of 2</span>
+            <span className={styles.mobileStep}>Step 2 of 2</span>
           </div>
 
-          <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          <div className={styles.content}>
             {error && (
-              <Alert variant="destructive" className="mb-6 max-lg:hidden">
+              <Alert variant="destructive" className={styles.desktopError}>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
 
             {calculation && (
-              <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-b pb-4">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{scenario?.name ?? 'Unsaved calculation'}</p>
-                  <p className="text-xs text-muted-foreground">
+              <div className={styles.resultsHeader}>
+                <div className={styles.resultsHeaderText}>
+                  <p className={styles.scenarioName}>{scenario?.name ?? 'Unsaved calculation'}</p>
+                  <p className={styles.scenarioStatus}>
                     {!scenario && 'Save it to come back to this client later.'}
                     {scenario &&
                       unsavedChanges &&
@@ -272,10 +268,10 @@ export function CalculatorWorkspace() {
                 stale={submitting}
               />
             ) : (
-              <div className="grid min-h-[60dvh] place-items-center border border-dashed p-8 text-center">
-                <div className="max-w-sm">
-                  <p className="font-medium">No results yet</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
+              <div className={styles.empty}>
+                <div className={styles.emptyInner}>
+                  <p className={styles.emptyTitle}>No results yet</p>
+                  <p className={styles.emptyText}>
                     Fill in the client&apos;s details and press Calculate, load the example, or open
                     a saved scenario.
                   </p>
@@ -292,26 +288,22 @@ export function CalculatorWorkspace() {
             anthropicKey={anthropicKey}
             onAnthropicKeyChange={setAnthropicKey}
             onClose={() => setChatOpen(false)}
-            className="w-[24rem] shrink-0 border-l xl:w-[26rem]"
+            className={styles.dockedChat}
           />
         )}
       </main>
 
       {calculation && !isDesktop && (
         <Sheet open={chatOpen} onOpenChange={setChatOpen}>
-          <SheetContent
-            side="right"
-            showCloseButton={false}
-            className="w-full gap-0 p-0 data-[side=right]:w-full sm:max-w-md"
-          >
-            <SheetTitle className="sr-only">Ask about this scenario</SheetTitle>
+          <SheetContent side="right" showCloseButton={false} className={styles.chatSheet}>
+            <SheetTitle className={styles.visuallyHidden}>Ask about this scenario</SheetTitle>
             <ChatPanel
               key={chatKey}
               input={calculation.input}
               anthropicKey={anthropicKey}
               onAnthropicKeyChange={setAnthropicKey}
               onClose={() => setChatOpen(false)}
-              className="h-full"
+              className={styles.chatSheetPanel}
             />
           </SheetContent>
         </Sheet>

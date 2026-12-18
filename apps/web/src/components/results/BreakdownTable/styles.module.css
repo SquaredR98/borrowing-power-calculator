@@ -1,0 +1,77 @@
+/* BreakdownTable. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+/* Scrolls sideways on small screens; the first column stays put. */
+.wrapper {
+  @apply overflow-x-auto border;
+}
+
+.table {
+  @apply w-full min-w-[560px] border-collapse text-sm;
+}
+
+.visuallyHidden {
+  @apply sr-only;
+}
+
+.headRow {
+  @apply border-b bg-muted;
+}
+
+.stepHead {
+  @apply sticky left-0 z-10 bg-muted px-3 py-2 text-left font-medium;
+}
+
+.lenderHead {
+  @apply px-3 py-2 text-right font-medium;
+}
+
+.sectionHead {
+  @apply border-b bg-background px-3 pt-4 pb-1.5 text-left text-xs font-semibold tracking-wider text-muted-foreground uppercase;
+}
+
+/* Row modifiers follow their base class so they win where they overlap. */
+.row {
+  @apply border-b last:border-b-0;
+}
+
+.rowFinal {
+  @apply bg-muted/40;
+}
+
+.rowHead {
+  @apply sticky left-0 z-10 min-w-36 bg-background px-3 py-2 text-left font-normal text-muted-foreground md:min-w-48;
+}
+
+.rowHeadTotal {
+  @apply font-medium text-foreground;
+}
+
+.rowHeadFinal {
+  @apply bg-muted;
+}
+
+.cell {
+  @apply px-3 py-2 text-right align-top tabular-nums;
+}
+
+.cellTotal {
+  @apply font-medium;
+}
+
+.cellFinal {
+  @apply font-semibold;
+}
+
+/* The limit that set this lender's maximum. */
+.cellApplied {
+  @apply bg-foreground/[0.06] font-semibold;
+}
+
+.appliedTag {
+  @apply ml-1.5 text-[10px] tracking-wide uppercase;
+}
+
+.note {
+  @apply block text-[11px] leading-tight font-normal text-muted-foreground;
+}

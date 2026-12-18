@@ -3,8 +3,9 @@ import type { BorrowingComparison, ClientInput } from '@bp/shared';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-import { BreakdownTable } from './breakdown-table';
-import { LenderCard } from './lender-card';
+import { BreakdownTable } from '../BreakdownTable';
+import { LenderCard } from '../LenderCard';
+import styles from './styles.module.css';
 
 /** Headline sentence: who lends the most, or why nobody can. */
 function Summary({ comparison }: { comparison: BorrowingComparison }) {
@@ -14,8 +15,8 @@ function Summary({ comparison }: { comparison: BorrowingComparison }) {
     const allNegative = comparison.results.every((r) => r.negativeSurplus);
     return (
       <div>
-        <p className="text-sm text-muted-foreground">No lender can offer a loan</p>
-        <p className="mt-1 text-lg font-medium">
+        <p className={styles.kicker}>No lender can offer a loan</p>
+        <p className={styles.noLoan}>
           {allNegative
             ? 'Every lender finds no monthly surplus after expenses and existing debts.'
             : 'Existing debts or income limits leave nothing to lend.'}
@@ -27,12 +28,10 @@ function Summary({ comparison }: { comparison: BorrowingComparison }) {
   const names = best.map((r) => r.lenderName).join(' and ');
   return (
     <div>
-      <p className="text-sm text-muted-foreground">
-        Highest offer{best.length > 1 ? 's (tied)' : ''}
-      </p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {names} <span className="text-muted-foreground">·</span>{' '}
-        <span className="tabular-nums">{formatCurrency(best[0].maxBorrowing)}</span>
+      <p className={styles.kicker}>Highest offer{best.length > 1 ? 's (tied)' : ''}</p>
+      <p className={styles.headline}>
+        {names} <span className={styles.separator}>·</span>{' '}
+        <span className={styles.amount}>{formatCurrency(best[0].maxBorrowing)}</span>
       </p>
     </div>
   );
@@ -47,17 +46,14 @@ interface ResultsPanelProps {
 
 export function ResultsPanel({ comparison, input, stale }: ResultsPanelProps) {
   return (
-    <div className={cn('grid gap-8 transition-opacity', stale && 'opacity-50')} aria-busy={stale}>
+    <div className={cn(styles.panel, stale && styles.stale)} aria-busy={stale}>
       <Summary comparison={comparison} />
 
-      <section aria-labelledby="comparison-heading" className="@container grid gap-3">
-        <h2
-          id="comparison-heading"
-          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-        >
+      <section aria-labelledby="comparison-heading" className={styles.comparison}>
+        <h2 id="comparison-heading" className={styles.heading}>
           Lender comparison
         </h2>
-        <div className="grid gap-3 @lg:grid-cols-3">
+        <div className={styles.cards}>
           {comparison.results.map((r) => (
             <LenderCard
               key={r.lenderId}
@@ -68,15 +64,12 @@ export function ResultsPanel({ comparison, input, stale }: ResultsPanelProps) {
         </div>
       </section>
 
-      <section aria-labelledby="breakdown-heading" className="grid gap-3">
+      <section aria-labelledby="breakdown-heading" className={styles.breakdown}>
         <div>
-          <h2
-            id="breakdown-heading"
-            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-          >
+          <h2 id="breakdown-heading" className={styles.heading}>
             Why the numbers differ
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className={styles.intro}>
             Each lender&apos;s calculation, step by step. The highlighted limit is the one that
             applied.
           </p>

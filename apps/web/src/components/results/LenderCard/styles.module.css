@@ -1,0 +1,55 @@
+/* LenderCard. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+/* Modifiers (best, muted) are declared after the base class so they win where they overlap. */
+.card {
+  @apply relative flex flex-col gap-4 border bg-card p-4 @3xl:p-5;
+}
+
+.best {
+  @apply border-foreground ring-1 ring-foreground;
+}
+
+.header {
+  @apply flex items-center justify-between gap-2;
+}
+
+.name {
+  @apply font-medium;
+}
+
+.amount {
+  @apply text-2xl font-semibold tracking-tight tabular-nums @3xl:text-3xl;
+}
+
+.muted {
+  @apply text-muted-foreground;
+}
+
+.caption {
+  @apply text-xs text-muted-foreground;
+}
+
+.facts {
+  @apply grid grid-cols-2 gap-3 border-t pt-4 text-sm;
+}
+
+.factLabel {
+  @apply text-xs text-muted-foreground;
+}
+
+.factValue {
+  @apply font-medium tabular-nums;
+}
+
+.unit {
+  @apply text-xs font-normal text-muted-foreground;
+}
+
+.limit {
+  @apply mt-auto border-t pt-4;
+}
+
+.reason {
+  @apply mt-2 text-xs text-muted-foreground;
+}

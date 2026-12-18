@@ -1,0 +1,38 @@
+/* AnthropicKeyForm. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+.panel {
+  @apply grid gap-2 border-b bg-background px-4 py-3 text-sm;
+}
+
+.current {
+  @apply flex items-center gap-2;
+}
+
+.currentText {
+  @apply flex-1 text-xs;
+}
+
+.keyEnding {
+  @apply font-mono;
+}
+
+.form {
+  @apply grid gap-2;
+}
+
+.label {
+  @apply text-xs font-medium;
+}
+
+.row {
+  @apply flex gap-2;
+}
+
+.error {
+  @apply text-xs text-destructive;
+}
+
+.help {
+  @apply text-xs text-muted-foreground;
+}

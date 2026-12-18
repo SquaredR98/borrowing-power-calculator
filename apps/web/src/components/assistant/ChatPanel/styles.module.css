@@ -1,0 +1,95 @@
+/* ChatPanel. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+.panel {
+  @apply flex min-h-0 flex-col bg-muted/30;
+}
+
+.header {
+  @apply flex items-start gap-2 border-b bg-background px-4 py-3;
+}
+
+.headerIcon {
+  @apply mt-0.5 size-4;
+}
+
+.headerText {
+  @apply min-w-0 flex-1;
+}
+
+.title {
+  @apply text-sm font-semibold;
+}
+
+.model {
+  @apply truncate text-xs text-muted-foreground;
+}
+
+.messages {
+  @apply flex-1 space-y-4 overflow-y-auto px-4 py-4;
+}
+
+.intro {
+  @apply space-y-3;
+}
+
+.muted {
+  @apply text-sm text-muted-foreground;
+}
+
+.suggestions {
+  @apply grid gap-2;
+}
+
+.suggestion {
+  @apply border bg-background px-3 py-2 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.question {
+  @apply ml-8 bg-foreground px-3 py-2 text-sm text-background;
+}
+
+.errorBody {
+  @apply grid gap-2;
+}
+
+.retry {
+  @apply justify-self-start;
+}
+
+.answer {
+  @apply mr-4 space-y-2;
+}
+
+.answerText {
+  @apply text-sm whitespace-pre-line;
+}
+
+/* Shown when the answer has numbers that did not come from the calculator. */
+.warning {
+  @apply flex gap-1.5 border border-amber-500/50 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+}
+
+.warningIcon {
+  @apply mt-0.5 size-3.5 shrink-0;
+}
+
+.meta {
+  @apply text-[11px] text-muted-foreground;
+}
+
+.pendingHint {
+  @apply block text-xs;
+}
+
+.composer {
+  @apply flex gap-2 border-t bg-background p-3;
+}
+
+.visuallyHidden {
+  @apply sr-only;
+}
+
+.textarea {
+  @apply min-h-0 flex-1 resize-none border bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50;
+}

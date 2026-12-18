@@ -1,0 +1,52 @@
+/* ResultsPanel. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+.panel {
+  @apply grid gap-8 transition-opacity;
+}
+
+/* Old numbers stay visible, dimmed, while a recalculation runs. */
+.stale {
+  @apply opacity-50;
+}
+
+.kicker {
+  @apply text-sm text-muted-foreground;
+}
+
+.noLoan {
+  @apply mt-1 text-lg font-medium;
+}
+
+.headline {
+  @apply mt-1 text-2xl font-semibold tracking-tight sm:text-3xl;
+}
+
+.separator {
+  @apply text-muted-foreground;
+}
+
+.amount {
+  @apply tabular-nums;
+}
+
+/* A size container: the cards go three across when this section (not the screen) is wide enough. */
+.comparison {
+  @apply @container grid gap-3;
+}
+
+.heading {
+  @apply text-xs font-semibold tracking-wider text-muted-foreground uppercase;
+}
+
+.cards {
+  @apply grid gap-3 @lg:grid-cols-3;
+}
+
+.breakdown {
+  @apply grid gap-3;
+}
+
+.intro {
+  @apply mt-1 text-sm text-muted-foreground;
+}

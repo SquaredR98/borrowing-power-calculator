@@ -15,7 +15,8 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 
-import { NumberField } from './NumberField';
+import { NumberField } from '../NumberField';
+import styles from './styles.module.css';
 
 /** Form state is the schema input; blank numeric fields stay undefined until filled in. */
 type FormValues = ClientInputDraft;
@@ -139,10 +140,8 @@ interface ClientFormProps {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="grid gap-4 @[22rem]:grid-cols-2">
-      <legend className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        {title}
-      </legend>
+    <fieldset className={styles.section}>
+      <legend className={styles.legend}>{title}</legend>
       {children}
     </fieldset>
   );
@@ -174,28 +173,25 @@ export function ClientForm({ onSubmit, submitting, initialValues, className }: C
       onSubmit={form.handleSubmit(submit)}
       noValidate
       aria-label="Client details"
-      className={cn('flex flex-col', className)}
+      className={cn(styles.form, className)}
     >
-      <div className="@container grid gap-7 px-4 py-5 sm:px-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+      <div className={styles.fields}>
         <Section title="Household">
           <Controller
             control={form.control}
             name="applicantType"
             render={({ field }) => (
-              <div className="grid gap-1.5">
+              <div className={styles.applicants}>
                 <Label id="applicant-type-label">Applicants</Label>
                 <RadioGroup
                   aria-labelledby="applicant-type-label"
                   value={field.value}
                   onValueChange={(v) => field.onChange(v)}
-                  className="grid grid-cols-2 gap-0"
+                  className={styles.toggle}
                 >
                   {(['single', 'couple'] as const).map((type) => (
-                    <Label
-                      key={type}
-                      className="-ml-px flex h-8 cursor-pointer items-center gap-2 border px-2.5 font-normal capitalize first:ml-0 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:z-10 has-data-checked:border-foreground has-data-checked:bg-foreground has-data-checked:text-background"
-                    >
-                      <RadioGroupItem value={type} className="sr-only" />
+                    <Label key={type} className={styles.toggleOption}>
+                      <RadioGroupItem value={type} className={styles.visuallyHidden} />
                       {type}
                     </Label>
                   ))}
@@ -245,15 +241,15 @@ export function ClientForm({ onSubmit, submitting, initialValues, className }: C
         ))}
 
         {form.formState.errors.root && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className={styles.rootError}>
             {form.formState.errors.root.message}
           </p>
         )}
       </div>
 
       {/* Pinned action bar: bottom of the sidebar on desktop, bottom of the screen on mobile. */}
-      <div className="sticky bottom-0 z-20 flex gap-2 border-t bg-background px-4 py-3 sm:px-6">
-        <Button type="submit" size="lg" disabled={submitting} className="flex-1">
+      <div className={styles.actions}>
+        <Button type="submit" size="lg" disabled={submitting} className={styles.primaryAction}>
           {submitting ? 'Calculating…' : 'Calculate'}
         </Button>
         <Button

@@ -1,0 +1,47 @@
+/* EvidenceView. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+.figure {
+  @apply border bg-background text-xs;
+}
+
+.caption {
+  @apply border-b px-2.5 py-1.5 font-medium;
+}
+
+.captionNote {
+  @apply font-normal text-muted-foreground;
+}
+
+.table {
+  @apply w-full tabular-nums;
+}
+
+/* Modifiers follow their base class so they win where they overlap. */
+.row {
+  @apply border-b last:border-b-0;
+}
+
+.rowBest {
+  @apply font-medium;
+}
+
+.cell {
+  @apply px-2.5 py-1;
+}
+
+.number {
+  @apply px-2.5 py-1 text-right;
+}
+
+.numberMuted {
+  @apply px-2.5 py-1 text-right text-muted-foreground;
+}
+
+.gain {
+  @apply font-medium;
+}
+
+.noGain {
+  @apply text-muted-foreground;
+}

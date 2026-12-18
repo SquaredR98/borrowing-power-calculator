@@ -1,0 +1,49 @@
+/* ClientForm. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+.form {
+  @apply flex flex-col;
+}
+
+/* Scrolls on desktop; a size container so sections can go two-up by the form's own width. */
+.fields {
+  @apply @container grid gap-7 px-4 py-5 sm:px-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto;
+}
+
+.section {
+  @apply grid gap-4 @[22rem]:grid-cols-2;
+}
+
+.legend {
+  @apply mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase;
+}
+
+.applicants {
+  @apply grid gap-1.5;
+}
+
+.toggle {
+  @apply grid grid-cols-2 gap-0;
+}
+
+/* Single / Couple segment; the hidden radio inside drives the checked and focus styles. */
+.toggleOption {
+  @apply -ml-px flex h-8 cursor-pointer items-center gap-2 border px-2.5 font-normal capitalize first:ml-0 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:z-10 has-data-checked:border-foreground has-data-checked:bg-foreground has-data-checked:text-background;
+}
+
+.visuallyHidden {
+  @apply sr-only;
+}
+
+.rootError {
+  @apply text-sm text-destructive;
+}
+
+/* Pinned action bar: bottom of the sidebar on desktop, bottom of the screen on mobile. */
+.actions {
+  @apply sticky bottom-0 z-20 flex gap-2 border-t bg-background px-4 py-3 sm:px-6;
+}
+
+.primaryAction {
+  @apply flex-1;
+}

@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api, ApiError } from '@/lib/api';
 
+import styles from './styles.module.css';
+
 /**
  * Lets the broker use Claude with their own Anthropic API key.
  * The key is checked once (no tokens spent), then kept only in this tab's memory
@@ -43,11 +45,12 @@ export function AnthropicKeyForm({
   }
 
   return (
-    <div className="grid gap-2 border-b bg-background px-4 py-3 text-sm">
+    <div className={styles.panel}>
       {currentKey ? (
-        <div className="flex items-center gap-2">
-          <p className="flex-1 text-xs">
-            Using your Claude key ending <span className="font-mono">…{currentKey.slice(-4)}</span>
+        <div className={styles.current}>
+          <p className={styles.currentText}>
+            Using your Claude key ending{' '}
+            <span className={styles.keyEnding}>…{currentKey.slice(-4)}</span>
           </p>
           <Button size="sm" variant="outline" onClick={() => onChange(null)}>
             Remove key
@@ -59,12 +62,12 @@ export function AnthropicKeyForm({
             e.preventDefault();
             void submitKey();
           }}
-          className="grid gap-2"
+          className={styles.form}
         >
-          <label htmlFor="anthropic-key" className="text-xs font-medium">
+          <label htmlFor="anthropic-key" className={styles.label}>
             Your Anthropic API key
           </label>
-          <div className="flex gap-2">
+          <div className={styles.row}>
             <Input
               id="anthropic-key"
               type="password"
@@ -81,13 +84,13 @@ export function AnthropicKeyForm({
             </Button>
           </div>
           {error && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className={styles.error}>
               {error}
             </p>
           )}
         </form>
       )}
-      <p id="anthropic-key-help" className="text-xs text-muted-foreground">
+      <p id="anthropic-key-help" className={styles.help}>
         Kept in this tab only and sent with your questions over HTTPS. It is never saved, and
         it&apos;s cleared when you reload.
       </p>

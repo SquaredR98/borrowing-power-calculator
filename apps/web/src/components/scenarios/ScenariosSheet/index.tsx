@@ -17,6 +17,8 @@ import { api, ApiError } from '@/lib/api';
 import { formatCurrency, formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
+import styles from './styles.module.css';
+
 interface ScenariosSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -82,49 +84,38 @@ export function ScenariosSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="w-full gap-0 sm:max-w-md">
-        <SheetHeader className="border-b">
+      <SheetContent side="left" className={styles.sheet}>
+        <SheetHeader className={styles.header}>
           <SheetTitle>Saved scenarios</SheetTitle>
           <SheetDescription>Open a client to review, edit and recalculate.</SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto">
-          {state.status === 'loading' && (
-            <p className="p-4 text-sm text-muted-foreground">Loading…</p>
-          )}
+        <div className={styles.list}>
+          {state.status === 'loading' && <p className={styles.message}>Loading…</p>}
           {state.status === 'error' && (
-            <Alert variant="destructive" className="m-4 w-auto">
+            <Alert variant="destructive" className={styles.error}>
               <AlertDescription>{state.message}</AlertDescription>
             </Alert>
           )}
           {state.status === 'ready' && state.scenarios.length === 0 && (
-            <p className="p-4 text-sm text-muted-foreground">
+            <p className={styles.message}>
               No saved scenarios yet. Calculate a client&apos;s borrowing power, then press Save.
             </p>
           )}
           {state.status === 'ready' && state.scenarios.length > 0 && (
-            <ul className="divide-y">
+            <ul className={styles.items}>
               {state.scenarios.map((s) => (
-                <li
-                  key={s.id}
-                  className={cn('flex items-stretch', s.id === activeId && 'bg-muted')}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpen(s.id)}
-                    className="min-w-0 flex-1 px-4 py-3 text-left hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
-                  >
-                    <span className="block truncate font-medium">{s.name}</span>
-                    <span className="block text-xs text-muted-foreground tabular-nums">
+                <li key={s.id} className={cn(styles.item, s.id === activeId && styles.itemActive)}>
+                  <button type="button" onClick={() => onOpen(s.id)} className={styles.open}>
+                    <span className={styles.name}>{s.name}</span>
+                    <span className={styles.best}>
                       {s.bestAmount > 0
                         ? `${formatCurrency(s.bestAmount)} · ${s.bestLenderNames.join(', ')}`
                         : 'No lender can lend'}
                     </span>
-                    <span className="block text-xs text-muted-foreground">
-                      Saved {formatDateTime(s.updatedAt)}
-                    </span>
+                    <span className={styles.date}>Saved {formatDateTime(s.updatedAt)}</span>
                   </button>
-                  <div className="flex items-center pr-2">
+                  <div className={styles.actions}>
                     {confirmingId === s.id ? (
                       <Button size="sm" variant="destructive" onClick={() => void remove(s.id)}>
                         Confirm delete

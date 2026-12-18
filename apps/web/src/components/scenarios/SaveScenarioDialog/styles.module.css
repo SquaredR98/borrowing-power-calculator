@@ -1,0 +1,14 @@
+/* SaveScenarioDialog. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+.form {
+  @apply grid gap-4;
+}
+
+.field {
+  @apply grid gap-1.5;
+}
+
+.error {
+  @apply text-xs text-destructive;
+}

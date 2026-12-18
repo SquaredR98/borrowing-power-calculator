@@ -3,6 +3,8 @@ import type { ClientInput, LenderResult } from '@bp/shared';
 import { formatCurrency, formatCurrencyCents, formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
+import styles from './styles.module.css';
+
 /**
  * Side-by-side breakdown that follows the brief's steps, so a broker can see
  * exactly where lenders diverge. Every number comes from the API; this
@@ -125,16 +127,18 @@ export function BreakdownTable({
   results: LenderResult[];
 }) {
   return (
-    <div className="overflow-x-auto border">
-      <table className="w-full min-w-[560px] border-collapse text-sm">
-        <caption className="sr-only">How each lender&apos;s maximum is calculated</caption>
+    <div className={styles.wrapper}>
+      <table className={styles.table}>
+        <caption className={styles.visuallyHidden}>
+          How each lender&apos;s maximum is calculated
+        </caption>
         <thead>
-          <tr className="border-b bg-muted">
-            <th scope="col" className="sticky left-0 z-10 bg-muted px-3 py-2 text-left font-medium">
+          <tr className={styles.headRow}>
+            <th scope="col" className={styles.stepHead}>
               Step
             </th>
             {results.map((r) => (
-              <th key={r.lenderId} scope="col" className="px-3 py-2 text-right font-medium">
+              <th key={r.lenderId} scope="col" className={styles.lenderHead}>
                 {r.lenderName}
               </th>
             ))}
@@ -143,25 +147,21 @@ export function BreakdownTable({
         {rows(input).map((group) => (
           <tbody key={group.section}>
             <tr>
-              <th
-                colSpan={results.length + 1}
-                scope="colgroup"
-                className="border-b bg-background px-3 pt-4 pb-1.5 text-left text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-              >
+              <th colSpan={results.length + 1} scope="colgroup" className={styles.sectionHead}>
                 {group.section}
               </th>
             </tr>
             {group.rows.map((row) => (
               <tr
                 key={row.heading}
-                className={cn('border-b last:border-b-0', row.kind === 'final' && 'bg-muted/40')}
+                className={cn(styles.row, row.kind === 'final' && styles.rowFinal)}
               >
                 <th
                   scope="row"
                   className={cn(
-                    'sticky left-0 z-10 min-w-36 bg-background px-3 py-2 text-left font-normal text-muted-foreground md:min-w-48',
-                    row.kind && 'font-medium text-foreground',
-                    row.kind === 'final' && 'bg-muted',
+                    styles.rowHead,
+                    row.kind && styles.rowHeadTotal,
+                    row.kind === 'final' && styles.rowHeadFinal,
                   )}
                 >
                   {row.heading}
@@ -172,21 +172,15 @@ export function BreakdownTable({
                     <td
                       key={r.lenderId}
                       className={cn(
-                        'px-3 py-2 text-right align-top tabular-nums',
-                        row.kind && 'font-medium',
-                        row.kind === 'final' && 'font-semibold',
-                        applied && 'bg-foreground/[0.06] font-semibold',
+                        styles.cell,
+                        row.kind && styles.cellTotal,
+                        row.kind === 'final' && styles.cellFinal,
+                        applied && styles.cellApplied,
                       )}
                     >
                       {row.value(r)}
-                      {applied && (
-                        <span className="ml-1.5 text-[10px] tracking-wide uppercase">applied</span>
-                      )}
-                      {row.note?.(r) && (
-                        <span className="block text-[11px] leading-tight font-normal text-muted-foreground">
-                          {row.note(r)}
-                        </span>
-                      )}
+                      {applied && <span className={styles.appliedTag}>applied</span>}
+                      {row.note?.(r) && <span className={styles.note}>{row.note(r)}</span>}
                     </td>
                   );
                 })}

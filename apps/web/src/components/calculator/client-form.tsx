@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 
-import { NumberField } from './number-field';
+import { NumberField } from './NumberField';
 
 /** Form state is the schema input; blank numeric fields stay undefined until filled in. */
 type FormValues = ClientInputDraft;

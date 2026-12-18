@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
+import styles from './styles.module.css';
+
 interface NumberFieldProps {
   label: string;
   /** Short unit shown after the input, e.g. "/ month". */
@@ -56,14 +58,10 @@ export function NumberField({
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
 
   return (
-    <div className="grid gap-1.5">
+    <div className={styles.field}>
       <Label htmlFor={id}>{label}</Label>
-      <div className="relative flex items-center">
-        {prefix && (
-          <span className="pointer-events-none absolute left-2.5 text-sm text-muted-foreground">
-            {prefix}
-          </span>
-        )}
+      <div className={styles.control}>
+        {prefix && <span className={styles.prefix}>{prefix}</span>}
         <Input
           id={id}
           inputMode={integer ? 'numeric' : 'decimal'}
@@ -72,7 +70,7 @@ export function NumberField({
           value={displayed}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={cn('tabular-nums', prefix && 'pl-6', unit && 'pr-20')}
+          className={cn(styles.input, prefix && styles.withPrefix, unit && styles.withUnit)}
           // Keep the exact text on focus: changing it here would drop the browser's
           // select-all, so typing would append to the old value instead of replacing it.
           onFocus={() => setEditingText(displayed)}
@@ -85,19 +83,15 @@ export function NumberField({
             onBlur();
           }}
         />
-        {unit && (
-          <span className="pointer-events-none absolute right-2.5 text-xs text-muted-foreground">
-            {unit}
-          </span>
-        )}
+        {unit && <span className={styles.unit}>{unit}</span>}
       </div>
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className={styles.hint}>
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-destructive">
+        <p id={`${id}-error`} role="alert" className={styles.error}>
           {error}
         </p>
       )}

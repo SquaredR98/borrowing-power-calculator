@@ -1,0 +1,44 @@
+/*
+ * NumberField styles. Tailwind utilities via @apply; plain CSS only where no utility exists.
+ * @reference gives this module access to the theme (colours, spacing, variants) without
+ * emitting any CSS of its own.
+ */
+@reference "../../../app/globals.css";
+
+.field {
+  @apply grid gap-1.5;
+}
+
+/* Wraps the input so the "$" prefix and the unit can sit inside it. */
+.control {
+  @apply relative flex items-center;
+}
+
+.prefix {
+  @apply pointer-events-none absolute left-2.5 text-sm text-muted-foreground;
+}
+
+.unit {
+  @apply pointer-events-none absolute right-2.5 text-xs text-muted-foreground;
+}
+
+.input {
+  @apply tabular-nums;
+}
+
+/* Make room for the prefix / unit inside the input. */
+.withPrefix {
+  @apply pl-6;
+}
+
+.withUnit {
+  @apply pr-20;
+}
+
+.hint {
+  @apply text-xs text-muted-foreground;
+}
+
+.error {
+  @apply text-xs text-destructive;
+}

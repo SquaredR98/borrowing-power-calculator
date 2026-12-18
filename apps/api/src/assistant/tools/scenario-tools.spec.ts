@@ -1,4 +1,5 @@
 import type { ClientInput } from '@bp/shared';
+
 import { compareLenders } from '../../calculator/borrowing-power.js';
 import { REFERENCE_LENDERS } from '../../lenders/reference-lenders.js';
 import { ScenarioTools, TOOL_NAMES, type Calculator } from './scenario-tools.js';
@@ -17,17 +18,29 @@ const CASE_2: ClientInput = {
   loanTermYears: 30,
 };
 
-const calculator: Calculator = { calculate: async (input) => compareLenders(input, REFERENCE_LENDERS) };
-const tools = () => new ScenarioTools(calculator, CASE_2, compareLenders(CASE_2, REFERENCE_LENDERS));
+const calculator: Calculator = {
+  calculate: async (input) => compareLenders(input, REFERENCE_LENDERS),
+};
+const tools = () =>
+  new ScenarioTools(calculator, CASE_2, compareLenders(CASE_2, REFERENCE_LENDERS));
 const call = (name: string, args: unknown = {}) => ({ id: '1', name, arguments: args });
 
 describe('calculate_borrowing_power tool', () => {
   it('with no changes returns the current scenario (reference case 2)', async () => {
     const out = await tools().run(call(TOOL_NAMES.calculate));
     expect(out.isError).toBe(false);
-    expect(out.evidence).toMatchObject({ kind: 'scenario', title: 'Current scenario', changes: [] });
+    expect(out.evidence).toMatchObject({
+      kind: 'scenario',
+      title: 'Current scenario',
+      changes: [],
+    });
     const model = JSON.parse(out.content);
-    expect(model.results[2]).toMatchObject({ lender: 'Lender C', maxBorrowing: '$935,000', limitApplied: 'DTI limit', changeVsCurrent: '+$0' });
+    expect(model.results[2]).toMatchObject({
+      lender: 'Lender C',
+      maxBorrowing: '$935,000',
+      limitApplied: 'DTI limit',
+      changeVsCurrent: '+$0',
+    });
   });
 
   it('applies only the changed inputs and reports the change per lender (computed by the server)', async () => {
@@ -42,9 +55,14 @@ describe('calculate_borrowing_power tool', () => {
   });
 
   it('paying off the car loan: DTI-capped lenders rise too', async () => {
-    const out = await tools().run(call(TOOL_NAMES.calculate, { existingMonthlyRepayments: 0, existingLoanBalances: 0 }));
+    const out = await tools().run(
+      call(TOOL_NAMES.calculate, { existingMonthlyRepayments: 0, existingLoanBalances: 0 }),
+    );
     if (out.evidence?.kind !== 'scenario') throw new Error('expected scenario evidence');
-    expect(out.evidence.results.find((r) => r.lenderId === 'lender-a')).toMatchObject({ maxBorrowing: 960_000, change: 25_000 });
+    expect(out.evidence.results.find((r) => r.lenderId === 'lender-a')).toMatchObject({
+      maxBorrowing: 960_000,
+      change: 25_000,
+    });
   });
 
   it('returns a tool error (not a calculation) for invalid inputs, so the model can retry', async () => {
@@ -55,7 +73,9 @@ describe('calculate_borrowing_power tool', () => {
   });
 
   it('ignores unknown fields the model invents', async () => {
-    const out = await tools().run(call(TOOL_NAMES.calculate, { favouriteColour: 'blue', creditCardLimits: 5000 }));
+    const out = await tools().run(
+      call(TOOL_NAMES.calculate, { favouriteColour: 'blue', creditCardLimits: 5000 }),
+    );
     expect(out.isError).toBe(false);
   });
 

@@ -51,6 +51,9 @@ jobs:
           pnpm --filter @bp/api exec prisma migrate deploy
           pnpm --filter @bp/api exec tsx src/seed.ts --reset
 
+      - name: Formatting (Prettier; run `pnpm format` to fix)
+        run: pnpm format:check
+
       - name: Type-check
         run: |
           pnpm --filter @bp/api exec tsc --noEmit -p tsconfig.json

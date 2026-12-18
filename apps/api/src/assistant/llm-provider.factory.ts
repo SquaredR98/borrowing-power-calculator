@@ -17,7 +17,8 @@ import { OllamaProvider, ollamaHasModel } from './llm/ollama.provider.js';
 @Injectable()
 export class LlmProviderFactory {
   forRequest(userAnthropicKey: string | undefined): LlmProvider {
-    if (userAnthropicKey) return new AnthropicProvider(userAnthropicKey, env.ANTHROPIC_MODEL, env.ANTHROPIC_EFFORT);
+    if (userAnthropicKey)
+      return new AnthropicProvider(userAnthropicKey, env.ANTHROPIC_MODEL, env.ANTHROPIC_EFFORT);
     if (env.OLLAMA_URL) return new OllamaProvider(env.OLLAMA_URL, env.OLLAMA_MODEL);
     throw new LlmError('no_provider', 'Add your Anthropic API key to use the assistant.');
   }

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, KeyRound, Send, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
 import {
   CHAT_LIMITS,
   type AssistantReply,
@@ -9,10 +10,12 @@ import {
   type ChatMessage,
   type ClientInput,
 } from '@bp/shared';
+
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
+
 import { AnthropicKeyForm } from './anthropic-key-form';
 import { EvidenceView } from './evidence-view';
 
@@ -44,7 +47,13 @@ interface ChatPanelProps {
  * the scenario changes, so a conversation is always about the numbers on screen.
  * If the assistant fails, only this panel shows the error; the rest of the app is unaffected.
  */
-export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, className }: ChatPanelProps) {
+export function ChatPanel({
+  input,
+  anthropicKey,
+  onAnthropicKeyChange,
+  onClose,
+  className,
+}: ChatPanelProps) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);
@@ -57,7 +66,11 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
     api
       .assistantStatus()
       .then((s) => !cancelled && setStatus(s))
-      .catch(() => !cancelled && setStatus({ ollama: { available: false, model: '' }, anthropic: { model: '' } }));
+      .catch(
+        () =>
+          !cancelled &&
+          setStatus({ ollama: { available: false, model: '' }, anthropic: { model: '' } }),
+      );
     return () => {
       cancelled = true;
     };
@@ -88,7 +101,10 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
           : [],
     );
     // A failed question has no answer; drop it so the history alternates.
-    const lastUser = history.length && history[history.length - 1].role === 'user' ? history.slice(0, -1) : history;
+    const lastUser =
+      history.length && history[history.length - 1].role === 'user'
+        ? history.slice(0, -1)
+        : history;
     const messages: ChatMessage[] = [...lastUser, { role: 'user' as const, content: text }].slice(
       -CHAT_LIMITS.maxMessages,
     );
@@ -109,7 +125,10 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
   }
 
   return (
-    <section aria-label="Ask about this scenario" className={cn('flex min-h-0 flex-col bg-muted/30', className)}>
+    <section
+      aria-label="Ask about this scenario"
+      className={cn('flex min-h-0 flex-col bg-muted/30', className)}
+    >
       <header className="flex items-start gap-2 border-b bg-background px-4 py-3">
         <Sparkles aria-hidden className="mt-0.5 size-4" />
         <div className="min-w-0 flex-1">
@@ -148,8 +167,8 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
         {entries.length === 0 && (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Ask in plain English. Every number comes from the calculator, and the figures behind each answer are
-              shown so you can check them.
+              Ask in plain English. Every number comes from the calculator, and the figures behind
+              each answer are shown so you can check them.
             </p>
             <div className="grid gap-2">
               {SUGGESTIONS.map((s) => (
@@ -180,7 +199,12 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
               <Alert key={i} variant="destructive">
                 <AlertDescription className="grid gap-2">
                   <span>{e.message}</span>
-                  <Button size="sm" variant="outline" className="justify-self-start" onClick={() => void ask(e.question)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="justify-self-start"
+                    onClick={() => void ask(e.question)}
+                  >
                     Try again
                   </Button>
                 </AlertDescription>
@@ -192,11 +216,15 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
             <div key={i} className="mr-4 space-y-2">
               <p className="text-sm whitespace-pre-line">{reply.message}</p>
               {reply.unverifiedNumbers.length > 0 && (
-                <p role="note" className="flex gap-1.5 border border-amber-500/50 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                <p
+                  role="note"
+                  className="flex gap-1.5 border border-amber-500/50 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                >
                   <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                   <span>
-                    Check {reply.unverifiedNumbers.join(', ')}: {reply.unverifiedNumbers.length > 1 ? 'these did' : 'this did'}{' '}
-                    not come from the calculator.
+                    Check {reply.unverifiedNumbers.join(', ')}:{' '}
+                    {reply.unverifiedNumbers.length > 1 ? 'these did' : 'this did'} not come from
+                    the calculator.
                   </span>
                 </p>
               )}
@@ -214,7 +242,9 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
         {pending && (
           <p className="text-sm text-muted-foreground">
             Working it out with the calculator…
-            {!usingClaude && <span className="block text-xs">A local model can take a few seconds.</span>}
+            {!usingClaude && (
+              <span className="block text-xs">A local model can take a few seconds.</span>
+            )}
           </p>
         )}
         <div ref={endRef} />
@@ -236,7 +266,9 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
           maxLength={CHAT_LIMITS.maxMessageLength}
           value={draft}
           disabled={!canAsk}
-          placeholder={canAsk ? 'e.g. What if their rent went up by $300?' : 'Add an API key to ask questions'}
+          placeholder={
+            canAsk ? 'e.g. What if their rent went up by $300?' : 'Add an API key to ask questions'
+          }
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -246,7 +278,12 @@ export function ChatPanel({ input, anthropicKey, onAnthropicKeyChange, onClose, 
           }}
           className="min-h-0 flex-1 resize-none border bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
         />
-        <Button type="submit" size="icon" disabled={!canAsk || pending || !draft.trim()} aria-label="Send">
+        <Button
+          type="submit"
+          size="icon"
+          disabled={!canAsk || pending || !draft.trim()}
+          aria-label="Send"
+        >
           <Send aria-hidden />
         </Button>
       </form>

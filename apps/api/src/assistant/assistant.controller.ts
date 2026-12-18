@@ -1,4 +1,13 @@
-import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Post, UseFilters } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  Post,
+  UseFilters,
+} from '@nestjs/common';
 import {
   ANTHROPIC_KEY_HEADER,
   AssistantChatRequestSchema,

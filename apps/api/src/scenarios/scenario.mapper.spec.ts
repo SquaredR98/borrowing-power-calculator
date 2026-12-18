@@ -1,5 +1,5 @@
-import type { Scenario as ScenarioRow } from '../generated/prisma/client.js';
 import { compareLenders } from '../calculator/borrowing-power.js';
+import type { Scenario as ScenarioRow } from '../generated/prisma/client.js';
 import { REFERENCE_LENDERS } from '../lenders/reference-lenders.js';
 import { toScenario, toScenarioSummary } from './scenario.mapper.js';
 

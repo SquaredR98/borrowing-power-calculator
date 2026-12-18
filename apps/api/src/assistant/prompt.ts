@@ -1,4 +1,5 @@
 import type { BorrowingComparison, ClientInput } from '@bp/shared';
+
 import { limitLabel, money } from './format.js';
 
 /** Bump when the prompt changes; it's logged with every AI call so answers can be traced to a prompt. */

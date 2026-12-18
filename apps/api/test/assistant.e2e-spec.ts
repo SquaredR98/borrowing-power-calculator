@@ -1,7 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+
 import { ANTHROPIC_KEY_HEADER, type AssistantReply } from '@bp/shared';
+
 import { LlmProviderFactory } from '../src/assistant/llm-provider.factory.js';
 import { LlmError } from '../src/assistant/llm/llm-error.js';
 import type { LlmProvider } from '../src/assistant/llm/llm.types.js';
@@ -30,7 +32,10 @@ const fakeFactory = {
     keysSeen.push(key);
     return nextProvider();
   },
-  status: async () => ({ ollama: { available: false, model: 'fake' }, anthropic: { model: 'claude-test' } }),
+  status: async () => ({
+    ollama: { available: false, model: 'fake' },
+    anthropic: { model: 'claude-test' },
+  }),
   checkKey: async (key: string) => key === 'sk-ant-good',
 };
 
@@ -52,17 +57,26 @@ describe('Assistant (e2e, scripted model)', () => {
   it('answers a what-if with numbers from the calculator, using the database lenders', async () => {
     nextProvider = () =>
       new FakeProvider([
-        { text: '', toolCalls: [{ id: 'c1', name: TOOL_NAMES.calculate, arguments: { creditCardLimits: 5000 } }] },
+        {
+          text: '',
+          toolCalls: [
+            { id: 'c1', name: TOOL_NAMES.calculate, arguments: { creditCardLimits: 5000 } },
+          ],
+        },
         { text: 'Lender B: $973,000 (servicing limit), up +$47,000.', toolCalls: [] },
       ]);
     const res = await ask('What if the credit card limit dropped to $5,000?').expect(200);
     const reply = res.body as AssistantReply;
     expect(reply.unverifiedNumbers).toEqual([]);
-    expect(reply.evidence[0]).toMatchObject({ kind: 'scenario', title: 'Credit card limits $15,000 → $5,000' });
+    expect(reply.evidence[0]).toMatchObject({
+      kind: 'scenario',
+      title: 'Credit card limits $15,000 → $5,000',
+    });
   });
 
   it('passes the broker key to the provider and never echoes it back', async () => {
-    nextProvider = () => new FakeProvider([{ text: 'Lender C: $935,000 (DTI limit).', toolCalls: [] }]);
+    nextProvider = () =>
+      new FakeProvider([{ text: 'Lender C: $935,000 (DTI limit).', toolCalls: [] }]);
     const res = await ask('Why C?').set(ANTHROPIC_KEY_HEADER, '  sk-ant-secret  ').expect(200);
     expect(keysSeen.at(-1)).toBe('sk-ant-secret');
     expect(JSON.stringify(res.body)).not.toContain('sk-ant-secret');
@@ -100,12 +114,23 @@ describe('Assistant (e2e, scripted model)', () => {
   });
 
   it('reports status and checks keys', async () => {
-    await request(app.getHttpServer()).get('/api/assistant/status').expect(200).expect({
-      ollama: { available: false, model: 'fake' },
-      anthropic: { model: 'claude-test' },
-    });
-    await request(app.getHttpServer()).post('/api/assistant/check-key').set(ANTHROPIC_KEY_HEADER, 'sk-ant-good').expect(200).expect({ valid: true });
-    await request(app.getHttpServer()).post('/api/assistant/check-key').set(ANTHROPIC_KEY_HEADER, 'nope').expect(200).expect({ valid: false });
+    await request(app.getHttpServer())
+      .get('/api/assistant/status')
+      .expect(200)
+      .expect({
+        ollama: { available: false, model: 'fake' },
+        anthropic: { model: 'claude-test' },
+      });
+    await request(app.getHttpServer())
+      .post('/api/assistant/check-key')
+      .set(ANTHROPIC_KEY_HEADER, 'sk-ant-good')
+      .expect(200)
+      .expect({ valid: true });
+    await request(app.getHttpServer())
+      .post('/api/assistant/check-key')
+      .set(ANTHROPIC_KEY_HEADER, 'nope')
+      .expect(200)
+      .expect({ valid: false });
     await request(app.getHttpServer()).post('/api/assistant/check-key').expect(400);
   });
 });

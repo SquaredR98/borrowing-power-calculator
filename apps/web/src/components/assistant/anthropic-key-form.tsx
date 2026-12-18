@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api, ApiError } from '@/lib/api';
@@ -87,8 +88,8 @@ export function AnthropicKeyForm({
         </form>
       )}
       <p id="anthropic-key-help" className="text-xs text-muted-foreground">
-        Kept in this tab only and sent with your questions over HTTPS. It is never saved, and it&apos;s cleared when
-        you reload.
+        Kept in this tab only and sent with your questions over HTTPS. It is never saved, and
+        it&apos;s cleared when you reload.
       </p>
     </div>
   );

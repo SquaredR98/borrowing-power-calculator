@@ -35,5 +35,7 @@ export function formatPercent(pct: number): string {
 
 /** "18 Dec 2026, 2:30 pm" */
 export function formatDateTime(iso: string): string {
-  return new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(iso),
+  );
 }

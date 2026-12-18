@@ -17,9 +17,12 @@
     "postinstall": "pnpm --filter @bp/shared build && pnpm --filter @bp/api db:generate",
     "db:up": "docker compose up -d --wait",
     "db:migrate": "pnpm --filter @bp/api db:migrate",
-    "db:seed": "pnpm --filter @bp/api db:seed"
+    "db:seed": "pnpm --filter @bp/api db:seed",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "prettier": "^3.4.2"
+    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

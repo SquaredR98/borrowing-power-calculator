@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { ClientInputSchema } from './client-input.js';
 import type { LimitApplied } from './results.js';
 
@@ -19,7 +20,10 @@ export const ChatMessageSchema = z.object({
     .string()
     .trim()
     .min(1, 'Message is empty')
-    .max(CHAT_LIMITS.maxMessageLength, `Messages must be ${CHAT_LIMITS.maxMessageLength} characters or fewer`),
+    .max(
+      CHAT_LIMITS.maxMessageLength,
+      `Messages must be ${CHAT_LIMITS.maxMessageLength} characters or fewer`,
+    ),
 });
 
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;
@@ -101,13 +105,7 @@ export interface AssistantReply {
 }
 
 export type AssistantErrorCode =
-  | 'no_provider'
-  | 'timeout'
-  | 'unavailable'
-  | 'invalid_key'
-  | 'rate_limited'
-  | 'refused'
-  | 'failed';
+  'no_provider' | 'timeout' | 'unavailable' | 'invalid_key' | 'rate_limited' | 'refused' | 'failed';
 
 export interface AssistantErrorResponse {
   statusCode: number;

@@ -1,5 +1,7 @@
 import 'dotenv/config';
+
 import { PrismaPg } from '@prisma/adapter-pg';
+
 import { PrismaClient } from './generated/prisma/client.js';
 import { seedLenders } from './lenders/seed-lenders.js';
 
@@ -9,7 +11,9 @@ import { seedLenders } from './lenders/seed-lenders.js';
  *   node dist/seed.js --reset  → reset lenders to the brief's values (pnpm db:seed)
  */
 const overwrite = process.argv.includes('--reset');
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 try {
   const written = await seedLenders(prisma, { overwrite });
   console.log(overwrite ? `Reset ${written} lenders` : `Added ${written} missing lenders`);

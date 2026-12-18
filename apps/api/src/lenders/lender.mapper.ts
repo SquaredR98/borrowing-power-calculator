@@ -1,4 +1,5 @@
 import type { LenderRules } from '@bp/shared';
+
 import type { Lender } from '../generated/prisma/client.js';
 
 /**

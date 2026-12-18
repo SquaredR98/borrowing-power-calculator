@@ -1,7 +1,6 @@
-import { Prisma } from '../generated/prisma/client.js';
-import type { Lender } from '../generated/prisma/client.js';
-import { REFERENCE_LENDERS } from './reference-lenders.js';
+import { Prisma, type Lender } from '../generated/prisma/client.js';
 import { toLenderRules } from './lender.mapper.js';
+import { REFERENCE_LENDERS } from './reference-lenders.js';
 
 describe('toLenderRules', () => {
   it('turns a database row (Decimals) back into the exact rules that were seeded', () => {

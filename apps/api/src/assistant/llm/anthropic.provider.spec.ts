@@ -11,7 +11,13 @@ describe('toAnthropicMessages', () => {
       { role: 'user', content: 'What if…?' },
       { role: 'assistant', content: '', toolCalls: [], raw },
       { role: 'tool', toolCallId: 't1', name: 'calculate_borrowing_power', content: '{}' },
-      { role: 'tool', toolCallId: 't2', name: 'rank_borrowing_constraints', content: '{"error":"x"}', isError: true },
+      {
+        role: 'tool',
+        toolCallId: 't2',
+        name: 'rank_borrowing_constraints',
+        content: '{"error":"x"}',
+        isError: true,
+      },
     ]);
 
     expect(out).toHaveLength(3);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -28,7 +29,12 @@ interface SaveScenarioDialogProps {
  * Name a scenario and save it. For an existing scenario the broker can
  * update it in place or save a copy under a new name.
  */
-export function SaveScenarioDialog({ open, onOpenChange, currentName, onSave }: SaveScenarioDialogProps) {
+export function SaveScenarioDialog({
+  open,
+  onOpenChange,
+  currentName,
+  onSave,
+}: SaveScenarioDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -39,7 +45,10 @@ export function SaveScenarioDialog({ open, onOpenChange, currentName, onSave }: 
   );
 }
 
-function SaveForm({ currentName, onSave }: Pick<SaveScenarioDialogProps, 'currentName' | 'onSave'>) {
+function SaveForm({
+  currentName,
+  onSave,
+}: Pick<SaveScenarioDialogProps, 'currentName' | 'onSave'>) {
   const [name, setName] = useState(currentName ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<SaveMode | null>(null);
@@ -89,7 +98,12 @@ function SaveForm({ currentName, onSave }: Pick<SaveScenarioDialogProps, 'curren
       </div>
       <DialogFooter>
         {editing && (
-          <Button type="button" variant="outline" disabled={saving !== null} onClick={() => void save('create')}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={saving !== null}
+            onClick={() => void save('create')}
+          >
             {saving === 'create' ? 'Saving…' : 'Save as new'}
           </Button>
         )}

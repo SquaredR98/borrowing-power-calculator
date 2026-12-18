@@ -1,7 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+
 import type { BorrowingComparison, ValidationErrorResponse } from '@bp/shared';
+
 import { createTestApp } from './test-app.js';
 
 /** Reference case 2 from the brief, as the web form would send it. */
@@ -35,14 +37,20 @@ describe('API (e2e)', () => {
 
   it('GET /api/lenders returns the seeded lenders in order', async () => {
     const res = await request(app.getHttpServer()).get('/api/lenders').expect(200);
-    expect(res.body.map((l: { name: string }) => l.name)).toEqual(['Lender A', 'Lender B', 'Lender C']);
+    expect(res.body.map((l: { name: string }) => l.name)).toEqual([
+      'Lender A',
+      'Lender B',
+      'Lender C',
+    ]);
     expect(res.body[0].interestRatePct).toBe(6.09);
   });
 
   it('POST /api/calculate matches reference case 2 using lenders from the database', async () => {
     const res = await request(app.getHttpServer()).post('/api/calculate').send(CASE_2).expect(200);
     const body = res.body as BorrowingComparison;
-    expect(body.results.map((r) => [r.lenderName, r.maxBorrowing, r.limitApplied, r.monthlyRepayment])).toEqual([
+    expect(
+      body.results.map((r) => [r.lenderName, r.maxBorrowing, r.limitApplied, r.monthlyRepayment]),
+    ).toEqual([
       ['Lender A', 935_000, 'dti', 5660.01],
       ['Lender B', 926_000, 'servicing', 5486.52],
       ['Lender C', 935_000, 'dti', 5781.3],
@@ -52,7 +60,10 @@ describe('API (e2e)', () => {
 
   it('POST /api/calculate defaults the loan term to 30 years', async () => {
     const { loanTermYears: _omit, ...withoutTerm } = CASE_2;
-    const res = await request(app.getHttpServer()).post('/api/calculate').send(withoutTerm).expect(200);
+    const res = await request(app.getHttpServer())
+      .post('/api/calculate')
+      .send(withoutTerm)
+      .expect(200);
     expect(res.body.results[0].maxBorrowing).toBe(935_000);
   });
 

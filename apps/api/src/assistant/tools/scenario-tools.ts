@@ -7,6 +7,7 @@ import {
   type InputChange,
   type ScenarioEvidence,
 } from '@bp/shared';
+
 import { limitLabel, money, signedMoney } from '../format.js';
 import type { ToolCall, ToolSpec } from '../llm/llm.types.js';
 
@@ -16,17 +17,57 @@ export interface Calculator {
 }
 
 /** What each client input means, for the tool schema and for readable change labels. */
-const FIELDS: Record<keyof ClientInput, { label: string; description: string; kind: 'money' | 'integer' | 'enum' }> = {
+const FIELDS: Record<
+  keyof ClientInput,
+  { label: string; description: string; kind: 'money' | 'integer' | 'enum' }
+> = {
   applicantType: { label: 'Applicants', description: '"single" or "couple"', kind: 'enum' },
-  dependants: { label: 'Dependants', description: 'Number of dependants (whole number)', kind: 'integer' },
-  netMonthlyIncome: { label: 'Net monthly income', description: 'After-tax income of all applicants, $ per month', kind: 'money' },
-  grossAnnualIncome: { label: 'Gross annual income', description: 'Before-tax income of all applicants, $ per year', kind: 'money' },
-  rentalMonthlyIncome: { label: 'Rental income', description: 'Rent from investment properties, $ per month', kind: 'money' },
-  declaredMonthlyExpenses: { label: 'Declared living expenses', description: 'Living expenses the client declares, $ per month', kind: 'money' },
-  existingMonthlyRepayments: { label: 'Existing loan repayments', description: 'Repayments on car, personal and other home loans, $ per month. Set to 0 if a loan is paid off.', kind: 'money' },
-  existingLoanBalances: { label: 'Existing loan balances', description: 'Total owed on those loans, $. Set to 0 if paid off.', kind: 'money' },
-  creditCardLimits: { label: 'Credit card limits', description: 'Total of all credit card limits, $', kind: 'money' },
-  loanTermYears: { label: 'Loan term', description: 'New loan term in years (1 to 40)', kind: 'integer' },
+  dependants: {
+    label: 'Dependants',
+    description: 'Number of dependants (whole number)',
+    kind: 'integer',
+  },
+  netMonthlyIncome: {
+    label: 'Net monthly income',
+    description: 'After-tax income of all applicants, $ per month',
+    kind: 'money',
+  },
+  grossAnnualIncome: {
+    label: 'Gross annual income',
+    description: 'Before-tax income of all applicants, $ per year',
+    kind: 'money',
+  },
+  rentalMonthlyIncome: {
+    label: 'Rental income',
+    description: 'Rent from investment properties, $ per month',
+    kind: 'money',
+  },
+  declaredMonthlyExpenses: {
+    label: 'Declared living expenses',
+    description: 'Living expenses the client declares, $ per month',
+    kind: 'money',
+  },
+  existingMonthlyRepayments: {
+    label: 'Existing loan repayments',
+    description:
+      'Repayments on car, personal and other home loans, $ per month. Set to 0 if a loan is paid off.',
+    kind: 'money',
+  },
+  existingLoanBalances: {
+    label: 'Existing loan balances',
+    description: 'Total owed on those loans, $. Set to 0 if paid off.',
+    kind: 'money',
+  },
+  creditCardLimits: {
+    label: 'Credit card limits',
+    description: 'Total of all credit card limits, $',
+    kind: 'money',
+  },
+  loanTermYears: {
+    label: 'Loan term',
+    description: 'New loan term in years (1 to 40)',
+    kind: 'integer',
+  },
 };
 
 const FIELD_NAMES = Object.keys(FIELDS) as (keyof ClientInput)[];
@@ -42,7 +83,7 @@ export const TOOL_SPECS: ToolSpec[] = [
     description:
       'Recalculate borrowing power for every lender with some client inputs changed (a "what if"). ' +
       'Pass ONLY the inputs that change; everything else stays as in the current scenario. ' +
-      'Returns each lender\'s new maximum borrowing, the limit that applied, the monthly repayment, ' +
+      "Returns each lender's new maximum borrowing, the limit that applied, the monthly repayment, " +
       'and the change versus the current scenario. Call with no arguments to get the current results.',
     parameters: {
       type: 'object',
@@ -62,7 +103,7 @@ export const TOOL_SPECS: ToolSpec[] = [
   {
     name: TOOL_NAMES.constraints,
     description:
-      'Find which of the client\'s circumstances is holding their borrowing back the most. ' +
+      "Find which of the client's circumstances is holding their borrowing back the most. " +
       'Tries common changes one at a time (paying off existing loans, closing credit cards, ' +
       '10% lower living expenses, 10% higher income, a 30-year term) and ranks them by how much ' +
       'they raise the best offer. Takes no arguments.',
@@ -96,7 +137,9 @@ export class ScenarioTools {
       case TOOL_NAMES.constraints:
         return this.rankConstraints();
       default:
-        return error(`Unknown tool "${call.name}". Use ${TOOL_NAMES.calculate} or ${TOOL_NAMES.constraints}.`);
+        return error(
+          `Unknown tool "${call.name}". Use ${TOOL_NAMES.calculate} or ${TOOL_NAMES.constraints}.`,
+        );
     }
   }
 
@@ -105,7 +148,9 @@ export class ScenarioTools {
     const parsed = ClientInputSchema.safeParse({ ...this.base, ...overrides });
     if (!parsed.success) {
       // Returned to the model so it can correct itself; nothing is calculated.
-      return error(`Invalid inputs: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+      return error(
+        `Invalid inputs: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+      );
     }
     const input = parsed.data;
     const comparison = await this.calculator.calculate(input);
@@ -154,9 +199,13 @@ export class ScenarioTools {
     const b = this.base;
     const levers: { label: string; changes: Partial<ClientInput> }[] = [];
     if (b.existingMonthlyRepayments > 0 || b.existingLoanBalances > 0) {
-      levers.push({ label: 'Pay off existing loans', changes: { existingMonthlyRepayments: 0, existingLoanBalances: 0 } });
+      levers.push({
+        label: 'Pay off existing loans',
+        changes: { existingMonthlyRepayments: 0, existingLoanBalances: 0 },
+      });
     }
-    if (b.creditCardLimits > 0) levers.push({ label: 'Close all credit cards', changes: { creditCardLimits: 0 } });
+    if (b.creditCardLimits > 0)
+      levers.push({ label: 'Close all credit cards', changes: { creditCardLimits: 0 } });
     if (b.declaredMonthlyExpenses > 0) {
       levers.push({
         label: '10% lower declared living expenses',
@@ -165,9 +214,13 @@ export class ScenarioTools {
     }
     levers.push({
       label: '10% higher income',
-      changes: { netMonthlyIncome: round2(b.netMonthlyIncome * 1.1), grossAnnualIncome: round2(b.grossAnnualIncome * 1.1) },
+      changes: {
+        netMonthlyIncome: round2(b.netMonthlyIncome * 1.1),
+        grossAnnualIncome: round2(b.grossAnnualIncome * 1.1),
+      },
     });
-    if (b.loanTermYears < 30) levers.push({ label: '30-year loan term', changes: { loanTermYears: 30 } });
+    if (b.loanTermYears < 30)
+      levers.push({ label: '30-year loan term', changes: { loanTermYears: 30 } });
 
     const currentBest = bestOffer(this.baseComparison);
     const ranked = await Promise.all(
@@ -186,9 +239,14 @@ export class ScenarioTools {
     };
     const top = ranked[0];
     const forModel = {
-      mostHelpfulChange: top && top.change > 0 ? `${top.label} (${signedMoney(top.change)}, best offer ${money(top.bestMaxBorrowing)})` : 'None of these changes raises the best offer',
+      mostHelpfulChange:
+        top && top.change > 0
+          ? `${top.label} (${signedMoney(top.change)}, best offer ${money(top.bestMaxBorrowing)})`
+          : 'None of these changes raises the best offer',
       currentBestOffer: money(currentBest),
-      limitsApplyingNow: this.baseComparison.results.map((r) => `${r.lenderName}: ${limitLabel(r)}`),
+      limitsApplyingNow: this.baseComparison.results.map(
+        (r) => `${r.lenderName}: ${limitLabel(r)}`,
+      ),
       rankedChanges: ranked.map((l) => ({
         change: l.label,
         bestOfferAfter: money(l.bestMaxBorrowing),
@@ -215,12 +273,16 @@ function describeChanges(before: ClientInput, after: ClientInput): InputChange[]
 
 function changeText(c: InputChange): string {
   const fmt = (v: number | string) =>
-    typeof v === 'number' && FIELDS[c.field as keyof ClientInput]?.kind === 'money' ? money(v) : String(v);
+    typeof v === 'number' && FIELDS[c.field as keyof ClientInput]?.kind === 'money'
+      ? money(v)
+      : String(v);
   return `${c.label} ${fmt(c.from)} → ${fmt(c.to)}`;
 }
 
 function pick(obj: Record<string, unknown>, keys: string[]): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(obj).filter(([k, v]) => keys.includes(k) && v !== null && v !== undefined));
+  return Object.fromEntries(
+    Object.entries(obj).filter(([k, v]) => keys.includes(k) && v !== null && v !== undefined),
+  );
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {

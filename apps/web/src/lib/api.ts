@@ -3,15 +3,13 @@ import {
   type AssistantChatRequest,
   type AssistantReply,
   type AssistantStatus,
-} from '@bp/shared';
-import type {
-  BorrowingComparison,
-  ClientInput,
-  FieldError,
-  SaveScenarioRequest,
-  Scenario,
-  ScenarioSummary,
-  ValidationErrorResponse,
+  type BorrowingComparison,
+  type ClientInput,
+  type FieldError,
+  type SaveScenarioRequest,
+  type Scenario,
+  type ScenarioSummary,
+  type ValidationErrorResponse,
 } from '@bp/shared';
 
 /**
@@ -37,11 +35,19 @@ export class ApiError extends Error {
 }
 
 function isValidationError(body: unknown): body is ValidationErrorResponse {
-  return typeof body === 'object' && body !== null && Array.isArray((body as ValidationErrorResponse).errors);
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    Array.isArray((body as ValidationErrorResponse).errors)
+  );
 }
 
 function isAssistantError(body: unknown): body is { code: string; message: string } {
-  return typeof body === 'object' && body !== null && typeof (body as { code?: unknown }).code === 'string';
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    typeof (body as { code?: unknown }).code === 'string'
+  );
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -79,7 +85,10 @@ export const api = {
   createScenario: (body: SaveScenarioRequest) =>
     request<Scenario>('/scenarios', { method: 'POST', body: JSON.stringify(body) }),
   updateScenario: (id: string, body: SaveScenarioRequest) =>
-    request<Scenario>(`/scenarios/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) }),
+    request<Scenario>(`/scenarios/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
   deleteScenario: (id: string) =>
     request<void>(`/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 

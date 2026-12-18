@@ -1,6 +1,8 @@
 import type { BorrowingComparison, ClientInput } from '@bp/shared';
+
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
+
 import { BreakdownTable } from './breakdown-table';
 import { LenderCard } from './lender-card';
 
@@ -49,23 +51,34 @@ export function ResultsPanel({ comparison, input, stale }: ResultsPanelProps) {
       <Summary comparison={comparison} />
 
       <section aria-labelledby="comparison-heading" className="@container grid gap-3">
-        <h2 id="comparison-heading" className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <h2
+          id="comparison-heading"
+          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+        >
           Lender comparison
         </h2>
         <div className="grid gap-3 @lg:grid-cols-3">
           {comparison.results.map((r) => (
-            <LenderCard key={r.lenderId} result={r} isBest={comparison.bestLenderIds.includes(r.lenderId)} />
+            <LenderCard
+              key={r.lenderId}
+              result={r}
+              isBest={comparison.bestLenderIds.includes(r.lenderId)}
+            />
           ))}
         </div>
       </section>
 
       <section aria-labelledby="breakdown-heading" className="grid gap-3">
         <div>
-          <h2 id="breakdown-heading" className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <h2
+            id="breakdown-heading"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+          >
             Why the numbers differ
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Each lender&apos;s calculation, step by step. The highlighted limit is the one that applied.
+            Each lender&apos;s calculation, step by step. The highlighted limit is the one that
+            applied.
           </p>
         </div>
         <BreakdownTable input={input} results={comparison.results} />

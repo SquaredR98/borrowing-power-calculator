@@ -1,4 +1,5 @@
 import 'dotenv/config';
+
 import { z } from 'zod';
 
 /**
@@ -29,7 +30,9 @@ function loadEnv(): Env {
   const parsed = EnvSchema.safeParse(process.env);
   if (!parsed.success) {
     // Print only which variables are wrong, never their values.
-    const problems = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
+    const problems = parsed.error.issues
+      .map((i) => `  ${i.path.join('.')}: ${i.message}`)
+      .join('\n');
     throw new Error(`Invalid environment variables:\n${problems}`);
   }
   return parsed.data;

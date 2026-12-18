@@ -1,4 +1,5 @@
 import { ClientInputSchema, type ClientInput, type LenderRules } from '@bp/shared';
+
 import { REFERENCE_LENDERS } from '../lenders/reference-lenders.js';
 import { calculateForLender, compareLenders, monthlySurplus } from './borrowing-power.js';
 
@@ -80,7 +81,10 @@ describe('reference cases from the brief', () => {
   );
 
   it('case 2 marks both tied lenders (A and C) as best', () => {
-    expect(compareLenders(CASE_2, REFERENCE_LENDERS).bestLenderIds).toEqual(['lender-a', 'lender-c']);
+    expect(compareLenders(CASE_2, REFERENCE_LENDERS).bestLenderIds).toEqual([
+      'lender-a',
+      'lender-c',
+    ]);
   });
 
   it('case 1 breakdown: lender minimum replaces lower declared expenses', () => {
@@ -99,7 +103,10 @@ describe('reference cases from the brief', () => {
 
 describe('edge cases', () => {
   it('uses declared expenses when they are above the lender minimum', () => {
-    const r = calculateForLender(client({ declaredMonthlyExpenses: 6000, netMonthlyIncome: 9000 }), LENDER_A);
+    const r = calculateForLender(
+      client({ declaredMonthlyExpenses: 6000, netMonthlyIncome: 9000 }),
+      LENDER_A,
+    );
     expect(r.livingExpensesUsed).toBe(6000);
     expect(r.usedLenderMinimum).toBe(false);
   });
@@ -116,7 +123,11 @@ describe('edge cases', () => {
 
   it('negative DTI limit (balances above the cap) lends nothing and reports DTI', () => {
     const r = calculateForLender(
-      client({ netMonthlyIncome: 20_000, grossAnnualIncome: 50_000, existingLoanBalances: 400_000 }),
+      client({
+        netMonthlyIncome: 20_000,
+        grossAnnualIncome: 50_000,
+        existingLoanBalances: 400_000,
+      }),
       LENDER_A,
     );
     expect(r.dtiLimit).toBe(-100_000);
@@ -150,8 +161,16 @@ describe('edge cases', () => {
   });
 
   it('handles a 0% rate lender without dividing by zero', () => {
-    const zeroRate: LenderRules = { ...LENDER_A, id: 'zero', interestRatePct: 0, assessmentBufferPct: 0 };
-    const r = calculateForLender(client({ netMonthlyIncome: 3500, grossAnnualIncome: 1_000_000 }), zeroRate);
+    const zeroRate: LenderRules = {
+      ...LENDER_A,
+      id: 'zero',
+      interestRatePct: 0,
+      assessmentBufferPct: 0,
+    };
+    const r = calculateForLender(
+      client({ netMonthlyIncome: 3500, grossAnnualIncome: 1_000_000 }),
+      zeroRate,
+    );
     // surplus 1000 × 360 months = 360,000
     expect(r.servicingLimit).toBe(360_000);
     expect(r.maxBorrowing).toBe(360_000);
@@ -166,7 +185,12 @@ describe('edge cases', () => {
   });
 
   it('a new lender works with no code change (rules are data)', () => {
-    const lenderD: LenderRules = { ...LENDER_B, id: 'lender-d', name: 'Lender D', maxDebtToIncome: 8 };
+    const lenderD: LenderRules = {
+      ...LENDER_B,
+      id: 'lender-d',
+      name: 'Lender D',
+      maxDebtToIncome: 8,
+    };
     const comparison = compareLenders(CASE_2, [...REFERENCE_LENDERS, lenderD]);
     expect(comparison.results).toHaveLength(4);
     expect(comparison.results[3].lenderName).toBe('Lender D');

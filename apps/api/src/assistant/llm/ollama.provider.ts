@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+
 import { isAbort, LlmError } from './llm-error.js';
 import type { LlmMessage, LlmProvider, LlmRequest, LlmTurn, ToolCall } from './llm.types.js';
 
@@ -43,12 +44,16 @@ export class OllamaProvider implements LlmProvider {
         }),
       });
     } catch (e) {
-      if (isAbort(e)) throw new LlmError('timeout', 'The assistant took too long to answer. Please try again.');
+      if (isAbort(e))
+        throw new LlmError('timeout', 'The assistant took too long to answer. Please try again.');
       throw new LlmError('unavailable', 'The local assistant (Ollama) is not running.');
     }
 
     if (response.status === 404) {
-      throw new LlmError('unavailable', `The local model "${this.model}" is not installed in Ollama.`);
+      throw new LlmError(
+        'unavailable',
+        `The local model "${this.model}" is not installed in Ollama.`,
+      );
     }
     if (!response.ok) {
       throw new LlmError('failed', `The local assistant returned an error (${response.status}).`);
@@ -58,7 +63,10 @@ export class OllamaProvider implements LlmProvider {
     const toolCalls: ToolCall[] = (data.message?.tool_calls ?? []).map((c) => ({
       id: randomUUID(),
       name: c.function.name,
-      arguments: typeof c.function.arguments === 'string' ? safeParse(c.function.arguments) : c.function.arguments,
+      arguments:
+        typeof c.function.arguments === 'string'
+          ? safeParse(c.function.arguments)
+          : c.function.arguments,
     }));
     return {
       text: data.message?.content ?? '',
@@ -76,7 +84,9 @@ function toOllamaMessage(m: LlmMessage) {
       return {
         role: 'assistant',
         content: m.content,
-        tool_calls: m.toolCalls.map((c) => ({ function: { name: c.name, arguments: c.arguments } })),
+        tool_calls: m.toolCalls.map((c) => ({
+          function: { name: c.name, arguments: c.arguments },
+        })),
       };
     case 'tool':
       return { role: 'tool', tool_name: m.name, content: m.content };

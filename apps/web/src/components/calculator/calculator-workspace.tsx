@@ -1,19 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, FolderOpen, MessageSquare, Plus, Save } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+
 import type { BorrowingComparison, ClientInput, FieldError, Scenario } from '@bp/shared';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+
 import { ChatPanel } from '@/components/assistant/chat-panel';
 import { ResultsPanel } from '@/components/results/results-panel';
 import { SaveScenarioDialog, type SaveMode } from '@/components/scenarios/save-scenario-dialog';
 import { ScenariosSheet } from '@/components/scenarios/scenarios-sheet';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { api, ApiError } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
+
 import { ClientForm } from './client-form';
 
 /** Which step a phone shows. Desktop always shows both side by side. */

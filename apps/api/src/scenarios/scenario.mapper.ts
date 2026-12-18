@@ -4,6 +4,7 @@ import {
   type Scenario,
   type ScenarioSummary,
 } from '@bp/shared';
+
 import type { Scenario as ScenarioRow } from '../generated/prisma/client.js';
 
 /**

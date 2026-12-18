@@ -2,16 +2,19 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, type DefaultValues, type FieldPath } from 'react-hook-form';
+
 import {
   ClientInputSchema,
   type ClientInput,
   type ClientInputDraft,
   type FieldError,
 } from '@bp/shared';
+
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
+
 import { NumberField } from './number-field';
 
 /** Form state is the schema input; blank numeric fields stay undefined until filled in. */
@@ -52,23 +55,72 @@ type NumericField = Exclude<keyof ClientInput, 'applicantType' | 'dependants'>;
  */
 const SECTIONS: {
   title: string;
-  fields: { name: NumericField; label: string; unit: string; money: boolean; hint?: string; wide?: boolean }[];
+  fields: {
+    name: NumericField;
+    label: string;
+    unit: string;
+    money: boolean;
+    hint?: string;
+    wide?: boolean;
+  }[];
 }[] = [
   {
     title: 'Income',
     fields: [
-      { name: 'netMonthlyIncome', label: 'Net income', unit: '/ mo', money: true, hint: 'After tax, all applicants' },
-      { name: 'grossAnnualIncome', label: 'Gross income', unit: '/ yr', money: true, hint: 'Before tax, all applicants' },
-      { name: 'rentalMonthlyIncome', label: 'Rental income', unit: '/ mo', money: true, hint: 'From investment properties' },
+      {
+        name: 'netMonthlyIncome',
+        label: 'Net income',
+        unit: '/ mo',
+        money: true,
+        hint: 'After tax, all applicants',
+      },
+      {
+        name: 'grossAnnualIncome',
+        label: 'Gross income',
+        unit: '/ yr',
+        money: true,
+        hint: 'Before tax, all applicants',
+      },
+      {
+        name: 'rentalMonthlyIncome',
+        label: 'Rental income',
+        unit: '/ mo',
+        money: true,
+        hint: 'From investment properties',
+      },
     ],
   },
   {
     title: 'Expenses and debts',
     fields: [
-      { name: 'declaredMonthlyExpenses', label: 'Living expenses', unit: '/ mo', money: true, hint: 'As declared by the client' },
-      { name: 'existingMonthlyRepayments', label: 'Loan repayments', unit: '/ mo', money: true, hint: 'Car, personal, other home loans' },
-      { name: 'existingLoanBalances', label: 'Loan balances', unit: 'total', money: true, hint: 'Owed on those loans' },
-      { name: 'creditCardLimits', label: 'Credit card limits', unit: 'total', money: true, hint: 'Limits, not balances' },
+      {
+        name: 'declaredMonthlyExpenses',
+        label: 'Living expenses',
+        unit: '/ mo',
+        money: true,
+        hint: 'As declared by the client',
+      },
+      {
+        name: 'existingMonthlyRepayments',
+        label: 'Loan repayments',
+        unit: '/ mo',
+        money: true,
+        hint: 'Car, personal, other home loans',
+      },
+      {
+        name: 'existingLoanBalances',
+        label: 'Loan balances',
+        unit: 'total',
+        money: true,
+        hint: 'Owed on those loans',
+      },
+      {
+        name: 'creditCardLimits',
+        label: 'Credit card limits',
+        unit: 'total',
+        money: true,
+        hint: 'Limits, not balances',
+      },
     ],
   },
   {
@@ -141,7 +193,7 @@ export function ClientForm({ onSubmit, submitting, initialValues, className }: C
                   {(['single', 'couple'] as const).map((type) => (
                     <Label
                       key={type}
-                      className="flex h-8 cursor-pointer items-center gap-2 border px-2.5 font-normal capitalize -ml-px first:ml-0 has-data-checked:z-10 has-data-checked:border-foreground has-data-checked:bg-foreground has-data-checked:text-background has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                      className="-ml-px flex h-8 cursor-pointer items-center gap-2 border px-2.5 font-normal capitalize first:ml-0 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:z-10 has-data-checked:border-foreground has-data-checked:bg-foreground has-data-checked:text-background"
                     >
                       <RadioGroupItem value={type} className="sr-only" />
                       {type}
@@ -204,7 +256,12 @@ export function ClientForm({ onSubmit, submitting, initialValues, className }: C
         <Button type="submit" size="lg" disabled={submitting} className="flex-1">
           {submitting ? 'Calculating…' : 'Calculate'}
         </Button>
-        <Button type="button" size="lg" variant="outline" onClick={() => form.reset(EXAMPLE_CLIENT)}>
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          onClick={() => form.reset(EXAMPLE_CLIENT)}
+        >
           Example
         </Button>
         <Button type="button" size="lg" variant="ghost" onClick={() => form.reset(EMPTY)}>

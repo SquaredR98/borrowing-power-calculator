@@ -16,7 +16,11 @@ function monthlyRate(annualRatePct: number): number {
 }
 
 /** Monthly repayment on a loan of `principal` (unrounded). */
-export function monthlyRepayment(principal: number, annualRatePct: number, termYears: number): number {
+export function monthlyRepayment(
+  principal: number,
+  annualRatePct: number,
+  termYears: number,
+): number {
   const r = monthlyRate(annualRatePct);
   const n = termYears * 12;
   if (principal <= 0) return 0;

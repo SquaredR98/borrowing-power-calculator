@@ -1,4 +1,5 @@
 import type { ClientInput } from '@bp/shared';
+
 import { compareLenders } from '../calculator/borrowing-power.js';
 import type { CalculatorService } from '../calculator/calculator.service.js';
 import { REFERENCE_LENDERS } from '../lenders/reference-lenders.js';
@@ -24,15 +25,21 @@ const CASE_2: ClientInput = {
 
 function setup(script: (LlmTurn | Error)[]) {
   const provider = new FakeProvider(script);
-  const calculator = { calculate: async (input: ClientInput) => compareLenders(input, REFERENCE_LENDERS) };
+  const calculator = {
+    calculate: async (input: ClientInput) => compareLenders(input, REFERENCE_LENDERS),
+  };
   const factory = { forRequest: () => provider } as unknown as LlmProviderFactory;
   const service = new AssistantService(calculator as CalculatorService, factory);
-  const ask = (question: string) => service.chat({ input: CASE_2, messages: [{ role: 'user', content: question }] });
+  const ask = (question: string) =>
+    service.chat({ input: CASE_2, messages: [{ role: 'user', content: question }] });
   return { provider, ask };
 }
 
 const answer = (text: string): LlmTurn => ({ text, toolCalls: [] });
-const toolCall = (name: string, args: unknown = {}): LlmTurn => ({ text: '', toolCalls: [{ id: 'call-1', name, arguments: args }] });
+const toolCall = (name: string, args: unknown = {}): LlmTurn => ({
+  text: '',
+  toolCalls: [{ id: 'call-1', name, arguments: args }],
+});
 
 describe('AssistantService', () => {
   it('runs the calculator for a what-if and returns the evidence with the answer', async () => {
@@ -45,7 +52,10 @@ describe('AssistantService', () => {
     expect(reply.message).toContain('$973,000');
     expect(reply.unverifiedNumbers).toEqual([]);
     expect(reply.evidence).toHaveLength(1);
-    expect(reply.evidence[0]).toMatchObject({ kind: 'scenario', title: 'Credit card limits $15,000 → $5,000' });
+    expect(reply.evidence[0]).toMatchObject({
+      kind: 'scenario',
+      title: 'Credit card limits $15,000 → $5,000',
+    });
 
     // The second model call saw the tool's result.
     const second = provider.requests[1].messages;

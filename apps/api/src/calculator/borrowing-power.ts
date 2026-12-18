@@ -1,4 +1,5 @@
 import type { BorrowingComparison, ClientInput, LenderResult, LenderRules } from '@bp/shared';
+
 import { floorToThousand, roundToCents } from './money.js';
 import { maxPrincipal, monthlyRepayment } from './repayment.js';
 
@@ -15,7 +16,9 @@ import { maxPrincipal, monthlyRepayment } from './repayment.js';
 /** Step 1a: the lender's minimum living expenses for this household. */
 export function minimumLivingExpenses(input: ClientInput, lender: LenderRules): number {
   const base =
-    input.applicantType === 'couple' ? lender.minLivingExpensesCouple : lender.minLivingExpensesSingle;
+    input.applicantType === 'couple'
+      ? lender.minLivingExpensesCouple
+      : lender.minLivingExpensesSingle;
   return base + lender.minLivingExpensesPerDependant * input.dependants;
 }
 
@@ -52,7 +55,11 @@ export function assessmentRatePct(lender: LenderRules): number {
 
 /** Step 3: largest loan the surplus can repay at the assessment rate. $0 if surplus ≤ 0. */
 export function servicingLimit(input: ClientInput, lender: LenderRules): number {
-  return maxPrincipal(monthlySurplus(input, lender), assessmentRatePct(lender), input.loanTermYears);
+  return maxPrincipal(
+    monthlySurplus(input, lender),
+    assessmentRatePct(lender),
+    input.loanTermYears,
+  );
 }
 
 /** Step 4: gross annual income × max DTI − existing balances. Can be negative. */

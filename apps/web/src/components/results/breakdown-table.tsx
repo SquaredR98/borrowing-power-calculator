@@ -1,4 +1,5 @@
 import type { ClientInput, LenderResult } from '@bp/shared';
+
 import { formatCurrency, formatCurrencyCents, formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -31,10 +32,13 @@ function rows(input: ClientInput): { section: string; rows: Row[] }[] {
           note: () =>
             `${input.applicantType === 'couple' ? 'Couple' : 'Single'} base + ${input.dependants} dependant${input.dependants === 1 ? '' : 's'}`,
         },
-        { heading: 'Declared by client', value: same(formatCurrency(input.declaredMonthlyExpenses)) },
+        {
+          heading: 'Declared by client',
+          value: same(formatCurrency(input.declaredMonthlyExpenses)),
+        },
         {
           heading: 'Used (higher of the two)',
-         
+
           value: (r) => formatCurrency(r.livingExpensesUsed),
           kind: 'total',
           note: (r) => (r.usedLenderMinimum ? 'Lender minimum used' : 'Declared figure used'),
@@ -47,19 +51,28 @@ function rows(input: ClientInput): { section: string; rows: Row[] }[] {
         { heading: 'Net income', value: same(formatCurrency(input.netMonthlyIncome)) },
         {
           heading: '+ Rental income counted',
-         
+
           value: (r) => formatCurrency(r.rentalIncomeCounted),
-          note: (r) => `${formatPercent(r.rules.rentalIncomeSharePct)} of ${formatCurrency(input.rentalMonthlyIncome)}`,
+          note: (r) =>
+            `${formatPercent(r.rules.rentalIncomeSharePct)} of ${formatCurrency(input.rentalMonthlyIncome)}`,
         },
         { heading: '− Living expenses used', value: (r) => formatCurrency(r.livingExpensesUsed) },
-        { heading: '− Existing repayments', value: same(formatCurrency(input.existingMonthlyRepayments)) },
+        {
+          heading: '− Existing repayments',
+          value: same(formatCurrency(input.existingMonthlyRepayments)),
+        },
         {
           heading: '− Credit card commitment',
-         
+
           value: (r) => formatCurrency(r.creditCardCommitment),
-          note: (r) => `${formatPercent(r.rules.creditCardCommitmentPct)} of ${formatCurrency(input.creditCardLimits)}`,
+          note: (r) =>
+            `${formatPercent(r.rules.creditCardCommitmentPct)} of ${formatCurrency(input.creditCardLimits)}`,
         },
-        { heading: '= Monthly surplus', value: (r) => formatCurrency(r.monthlySurplus), kind: 'total' },
+        {
+          heading: '= Monthly surplus',
+          value: (r) => formatCurrency(r.monthlySurplus),
+          kind: 'total',
+        },
       ],
     },
     {
@@ -67,7 +80,7 @@ function rows(input: ClientInput): { section: string; rows: Row[] }[] {
       rows: [
         {
           heading: 'Servicing limit',
-         
+
           value: (r) => formatCurrency(r.servicingLimit),
           applied: (r) => r.limitApplied === 'servicing',
           note: (r) =>
@@ -75,14 +88,15 @@ function rows(input: ClientInput): { section: string; rows: Row[] }[] {
         },
         {
           heading: 'DTI limit',
-         
+
           value: (r) => formatCurrency(r.dtiLimit),
           applied: (r) => r.limitApplied === 'dti',
-          note: (r) => `${r.rules.maxDebtToIncome}× ${formatCurrency(input.grossAnnualIncome)} − ${formatCurrency(input.existingLoanBalances)} debts`,
+          note: (r) =>
+            `${r.rules.maxDebtToIncome}× ${formatCurrency(input.grossAnnualIncome)} − ${formatCurrency(input.existingLoanBalances)} debts`,
         },
         {
           heading: 'Maximum borrowing',
-         
+
           value: (r) => formatCurrency(r.maxBorrowing),
           kind: 'final',
           note: () => 'Lower limit, rounded down to $1,000',
@@ -94,7 +108,7 @@ function rows(input: ClientInput): { section: string; rows: Row[] }[] {
       rows: [
         {
           heading: 'Monthly repayment',
-         
+
           value: (r) => formatCurrencyCents(r.monthlyRepayment),
           note: (r) => `At ${formatPercent(r.rules.interestRatePct)}, no buffer`,
         },
@@ -103,7 +117,13 @@ function rows(input: ClientInput): { section: string; rows: Row[] }[] {
   ];
 }
 
-export function BreakdownTable({ input, results }: { input: ClientInput; results: LenderResult[] }) {
+export function BreakdownTable({
+  input,
+  results,
+}: {
+  input: ClientInput;
+  results: LenderResult[];
+}) {
   return (
     <div className="overflow-x-auto border">
       <table className="w-full min-w-[560px] border-collapse text-sm">
@@ -159,7 +179,9 @@ export function BreakdownTable({ input, results }: { input: ClientInput; results
                       )}
                     >
                       {row.value(r)}
-                      {applied && <span className="ml-1.5 text-[10px] tracking-wide uppercase">applied</span>}
+                      {applied && (
+                        <span className="ml-1.5 text-[10px] tracking-wide uppercase">applied</span>
+                      )}
                       {row.note?.(r) && (
                         <span className="block text-[11px] leading-tight font-normal text-muted-foreground">
                           {row.note(r)}

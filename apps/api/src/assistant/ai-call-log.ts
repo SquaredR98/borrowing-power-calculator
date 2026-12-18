@@ -28,13 +28,20 @@ export interface AiCallRecord {
 
 const logger = new Logger('AiCall');
 
-export function estimateCostUsd(model: string, inputTokens: number, outputTokens: number): number | null {
+export function estimateCostUsd(
+  model: string,
+  inputTokens: number,
+  outputTokens: number,
+): number | null {
   const price = PRICES[model];
   if (!price) return null;
   return Number(((inputTokens * price[0] + outputTokens * price[1]) / 1_000_000).toFixed(6));
 }
 
 export function logAiCall(record: AiCallRecord): void {
-  const costUsd = record.provider === 'ollama' ? 0 : estimateCostUsd(record.model, record.inputTokens, record.outputTokens);
+  const costUsd =
+    record.provider === 'ollama'
+      ? 0
+      : estimateCostUsd(record.model, record.inputTokens, record.outputTokens);
   logger.log(JSON.stringify({ event: 'ai_call', ...record, costUsd }));
 }

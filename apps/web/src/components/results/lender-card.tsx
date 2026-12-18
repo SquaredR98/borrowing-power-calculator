@@ -1,7 +1,9 @@
 import type { LenderResult } from '@bp/shared';
+
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency, formatCurrencyCents, formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
+
 import { limitLabel, limitReason } from './limit';
 
 /** One lender's headline: maximum borrowing, repayment, and what limited it. */
@@ -21,7 +23,12 @@ export function LenderCard({ result, isBest }: { result: LenderResult; isBest: b
       </header>
 
       <div>
-        <p className={cn('text-2xl font-semibold tracking-tight tabular-nums @3xl:text-3xl', zero && 'text-muted-foreground')}>
+        <p
+          className={cn(
+            'text-2xl font-semibold tracking-tight tabular-nums @3xl:text-3xl',
+            zero && 'text-muted-foreground',
+          )}
+        >
           {formatCurrency(result.maxBorrowing)}
         </p>
         <p className="text-xs text-muted-foreground">Maximum borrowing</p>
@@ -37,12 +44,18 @@ export function LenderCard({ result, isBest }: { result: LenderResult; isBest: b
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Interest rate</dt>
-          <dd className="font-medium tabular-nums">{formatPercent(result.rules.interestRatePct)}</dd>
+          <dd className="font-medium tabular-nums">
+            {formatPercent(result.rules.interestRatePct)}
+          </dd>
         </div>
       </dl>
 
       <div className="mt-auto border-t pt-4">
-        <Badge variant={result.limitApplied === 'dti' && !result.negativeSurplus ? 'secondary' : 'outline'}>
+        <Badge
+          variant={
+            result.limitApplied === 'dti' && !result.negativeSurplus ? 'secondary' : 'outline'
+          }
+        >
           {limitLabel(result)}
         </Badge>
         <p className="mt-2 text-xs text-muted-foreground">{limitReason(result)}</p>

@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+
 import { LlmError } from './llm-error.js';
 import type { LlmMessage, LlmProvider, LlmRequest, LlmTurn } from './llm.types.js';
 
@@ -54,13 +55,17 @@ export class AnthropicProvider implements LlmProvider {
       const toolCalls = [];
       for (const block of response.content) {
         if (block.type === 'text') text += block.text;
-        if (block.type === 'tool_use') toolCalls.push({ id: block.id, name: block.name, arguments: block.input });
+        if (block.type === 'tool_use')
+          toolCalls.push({ id: block.id, name: block.name, arguments: block.input });
       }
       return {
         text,
         toolCalls,
         raw: response.content, // re-sent unchanged on the next step (keeps thinking blocks valid)
-        usage: { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens },
+        usage: {
+          inputTokens: response.usage.input_tokens,
+          outputTokens: response.usage.output_tokens,
+        },
       };
     } catch (e) {
       throw toLlmError(e);
@@ -74,7 +79,8 @@ export async function checkAnthropicKey(apiKey: string, model: string): Promise<
     await new Anthropic({ apiKey, maxRetries: 0, timeout: 10_000 }).models.retrieve(model);
     return true;
   } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return false;
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)
+      return false;
     throw toLlmError(e);
   }
 }
@@ -82,23 +88,38 @@ export async function checkAnthropicKey(apiKey: string, model: string): Promise<
 /** Most specific first. Messages are written for the broker and never echo the key. */
 function toLlmError(e: unknown): LlmError {
   if (e instanceof LlmError) return e;
-  if (e instanceof Anthropic.APIUserAbortError || e instanceof Anthropic.APIConnectionTimeoutError) {
+  if (
+    e instanceof Anthropic.APIUserAbortError ||
+    e instanceof Anthropic.APIConnectionTimeoutError
+  ) {
     return new LlmError('timeout', 'Claude took too long to answer. Please try again.');
   }
   if (e instanceof Anthropic.AuthenticationError) {
-    return new LlmError('invalid_key', 'Your Anthropic API key was rejected. Check it and try again.');
+    return new LlmError(
+      'invalid_key',
+      'Your Anthropic API key was rejected. Check it and try again.',
+    );
   }
   if (e instanceof Anthropic.PermissionDeniedError || e instanceof Anthropic.NotFoundError) {
     return new LlmError('invalid_key', 'Your Anthropic API key cannot use this model.');
   }
   if (e instanceof Anthropic.RateLimitError) {
-    return new LlmError('rate_limited', 'Claude is rate limiting this key. Wait a moment and try again.');
+    return new LlmError(
+      'rate_limited',
+      'Claude is rate limiting this key. Wait a moment and try again.',
+    );
   }
   if (e instanceof Anthropic.APIConnectionError) {
-    return new LlmError('unavailable', "Couldn't reach Claude. Check the connection and try again.");
+    return new LlmError(
+      'unavailable',
+      "Couldn't reach Claude. Check the connection and try again.",
+    );
   }
   if (e instanceof Anthropic.APIError) {
-    return new LlmError('failed', `Claude returned an error (${e.status ?? 'unknown'}). Please try again.`);
+    return new LlmError(
+      'failed',
+      `Claude returned an error (${e.status ?? 'unknown'}). Please try again.`,
+    );
   }
   return new LlmError('failed', 'The assistant failed unexpectedly. Please try again.');
 }

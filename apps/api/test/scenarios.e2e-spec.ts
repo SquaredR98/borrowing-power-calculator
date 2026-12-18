@@ -1,7 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+
 import type { Scenario, ScenarioSummary } from '@bp/shared';
+
 import { createTestApp } from './test-app.js';
 
 /** Reference case 1 from the brief. */

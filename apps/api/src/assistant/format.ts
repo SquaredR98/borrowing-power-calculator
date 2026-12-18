@@ -5,8 +5,16 @@ import type { LenderResult } from '@bp/shared';
  * formatted ("$935,000") so it copies them instead of doing arithmetic.
  */
 
-const whole = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 });
-const cents = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 2 });
+const whole = new Intl.NumberFormat('en-AU', {
+  style: 'currency',
+  currency: 'AUD',
+  maximumFractionDigits: 0,
+});
+const cents = new Intl.NumberFormat('en-AU', {
+  style: 'currency',
+  currency: 'AUD',
+  minimumFractionDigits: 2,
+});
 
 /** 935000 → "$935,000"; with cents: 5660.01 → "$5,660.01". */
 export function money(amount: number, withCents = false): string {

@@ -1,4 +1,5 @@
 import { BadRequestException, StandardSchemaValidationPipe } from '@nestjs/common';
+
 import type { FieldError, ValidationErrorResponse } from '@bp/shared';
 
 /**
@@ -18,7 +19,11 @@ export function createValidationPipe(): StandardSchemaValidationPipe {
           .join('.'),
         message: issue.message,
       }));
-      const body: ValidationErrorResponse = { statusCode: 400, message: 'Validation failed', errors };
+      const body: ValidationErrorResponse = {
+        statusCode: 400,
+        message: 'Validation failed',
+        errors,
+      };
       return new BadRequestException(body);
     },
   });

@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+
 import type { ScenarioSummary } from '@bp/shared';
+
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +32,13 @@ type ListState =
   | { status: 'ready'; scenarios: ScenarioSummary[] };
 
 /** Slide-out list of saved scenarios: open or delete. Reloads each time it opens. */
-export function ScenariosSheet({ open, onOpenChange, activeId, onOpen, onDeleted }: ScenariosSheetProps) {
+export function ScenariosSheet({
+  open,
+  onOpenChange,
+  activeId,
+  onOpen,
+  onDeleted,
+}: ScenariosSheetProps) {
   const [state, setState] = useState<ListState>({ status: 'loading' });
   /** Delete needs a second click, so one stray tap can't lose a client's data. */
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -42,7 +50,11 @@ export function ScenariosSheet({ open, onOpenChange, activeId, onOpen, onDeleted
       .listScenarios()
       .then((scenarios) => !cancelled && setState({ status: 'ready', scenarios }))
       .catch((e: unknown) => {
-        if (!cancelled) setState({ status: 'error', message: e instanceof ApiError ? e.message : 'Could not load scenarios.' });
+        if (!cancelled)
+          setState({
+            status: 'error',
+            message: e instanceof ApiError ? e.message : 'Could not load scenarios.',
+          });
       });
     return () => {
       cancelled = true;
@@ -54,10 +66,15 @@ export function ScenariosSheet({ open, onOpenChange, activeId, onOpen, onDeleted
   async function remove(id: string) {
     try {
       await api.deleteScenario(id);
-      setState((s) => (s.status === 'ready' ? { ...s, scenarios: s.scenarios.filter((x) => x.id !== id) } : s));
+      setState((s) =>
+        s.status === 'ready' ? { ...s, scenarios: s.scenarios.filter((x) => x.id !== id) } : s,
+      );
       onDeleted(id);
     } catch (e) {
-      setState({ status: 'error', message: e instanceof ApiError ? e.message : 'Could not delete the scenario.' });
+      setState({
+        status: 'error',
+        message: e instanceof ApiError ? e.message : 'Could not delete the scenario.',
+      });
     } finally {
       setConfirmingId(null);
     }
@@ -72,7 +89,9 @@ export function ScenariosSheet({ open, onOpenChange, activeId, onOpen, onDeleted
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto">
-          {state.status === 'loading' && <p className="p-4 text-sm text-muted-foreground">Loading…</p>}
+          {state.status === 'loading' && (
+            <p className="p-4 text-sm text-muted-foreground">Loading…</p>
+          )}
           {state.status === 'error' && (
             <Alert variant="destructive" className="m-4 w-auto">
               <AlertDescription>{state.message}</AlertDescription>
@@ -86,7 +105,10 @@ export function ScenariosSheet({ open, onOpenChange, activeId, onOpen, onDeleted
           {state.status === 'ready' && state.scenarios.length > 0 && (
             <ul className="divide-y">
               {state.scenarios.map((s) => (
-                <li key={s.id} className={cn('flex items-stretch', s.id === activeId && 'bg-muted')}>
+                <li
+                  key={s.id}
+                  className={cn('flex items-stretch', s.id === activeId && 'bg-muted')}
+                >
                   <button
                     type="button"
                     onClick={() => onOpen(s.id)}
@@ -98,7 +120,9 @@ export function ScenariosSheet({ open, onOpenChange, activeId, onOpen, onDeleted
                         ? `${formatCurrency(s.bestAmount)} · ${s.bestLenderNames.join(', ')}`
                         : 'No lender can lend'}
                     </span>
-                    <span className="block text-xs text-muted-foreground">Saved {formatDateTime(s.updatedAt)}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      Saved {formatDateTime(s.updatedAt)}
+                    </span>
                   </button>
                   <div className="flex items-center pr-2">
                     {confirmingId === s.id ? (

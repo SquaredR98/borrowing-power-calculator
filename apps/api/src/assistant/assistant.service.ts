@@ -30,7 +30,10 @@ export class AssistantService {
     private readonly providers: LlmProviderFactory,
   ) {}
 
-  async chat({ input, messages: history }: ChatRequest, userAnthropicKey?: string): Promise<AssistantReply> {
+  async chat(
+    { input, messages: history }: ChatRequest,
+    userAnthropicKey?: string,
+  ): Promise<AssistantReply> {
     const provider = this.providers.forRequest(userAnthropicKey);
     const started = Date.now();
     const comparison = await this.calculator.calculate(input);
@@ -39,7 +42,9 @@ export class AssistantService {
     const signal = AbortSignal.timeout(env.AI_TIMEOUT_MS);
 
     const messages: LlmMessage[] = history.map((m) =>
-      m.role === 'user' ? { role: 'user', content: m.content } : { role: 'assistant', content: m.content, toolCalls: [] },
+      m.role === 'user'
+        ? { role: 'user', content: m.content }
+        : { role: 'assistant', content: m.content, toolCalls: [] },
     );
     const evidence: Evidence[] = [];
     const toolOutputs: string[] = [];
@@ -70,7 +75,9 @@ export class AssistantService {
         outputTokens += turn.usage?.outputTokens ?? 0;
 
         if (turn.toolCalls.length === 0) {
-          const message = turn.text.trim() || "I couldn't produce an answer to that. Could you rephrase the question?";
+          const message =
+            turn.text.trim() ||
+            "I couldn't produce an answer to that. Could you rephrase the question?";
           const known = collectKnownNumbers(input, comparison, toolOutputs, evidence);
           const unverifiedNumbers = findUnverifiedNumbers(message, known);
           log('answered', unverifiedNumbers.length);
@@ -84,7 +91,12 @@ export class AssistantService {
           };
         }
 
-        messages.push({ role: 'assistant', content: turn.text, toolCalls: turn.toolCalls, raw: turn.raw });
+        messages.push({
+          role: 'assistant',
+          content: turn.text,
+          toolCalls: turn.toolCalls,
+          raw: turn.raw,
+        });
         for (const call of turn.toolCalls) {
           const outcome = await tools.run(call);
           toolsCalled.push(call.name);
@@ -99,7 +111,10 @@ export class AssistantService {
           });
         }
       }
-      throw new LlmError('failed', 'The assistant needed too many steps for that question. Try asking something more specific.');
+      throw new LlmError(
+        'failed',
+        'The assistant needed too many steps for that question. Try asking something more specific.',
+      );
     } catch (e) {
       log(e instanceof LlmError ? e.code : 'error');
       throw e;

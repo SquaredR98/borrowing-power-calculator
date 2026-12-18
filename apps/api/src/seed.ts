@@ -2,8 +2,8 @@ import 'dotenv/config';
 
 import { PrismaPg } from '@prisma/adapter-pg';
 
-import { PrismaClient } from './generated/prisma/client.js';
-import { seedLenders } from './lenders/seed-lenders.js';
+import { PrismaClient } from './data/generated/prisma/client.js';
+import { seedLenders } from './data/seed/seed-lenders.js';
 
 /**
  * Seeds the lenders. Compiled with the app, so it also runs in the Docker image.

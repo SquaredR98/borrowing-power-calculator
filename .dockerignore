@@ -7,7 +7,7 @@
 **/.env
 **/.env.*
 !**/.env.example
-**/src/generated
+**/src/data/generated
 .git
 .github
 apps/web

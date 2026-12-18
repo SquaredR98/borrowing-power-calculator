@@ -1,10 +1,66 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": {
+    "node": true
+  },
   "rules": {
     "typescript/no-explicit-any": "off",
     "typescript/no-floating-promises": "error"
   },
-  "env": {
-    "node": true
-  }
+  "overrides": [
+    {
+      "files": ["src/lib/**/*.ts", "src/utils/**/*.ts", "src/common/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/modules/**", "**/data/**"],
+                "message": "Layering: lib/, utils/ and common/ are reusable and must not import from modules/ or data/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/data/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/modules/**"],
+                "message": "Layering: data/ must not import from modules/. Modules depend on data, not the other way round."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/data/prisma/**", "**/data/generated/**"],
+                "message": "Layering: feature modules use repositories from data/repositories, never Prisma directly."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

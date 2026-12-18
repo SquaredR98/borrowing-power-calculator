@@ -4,11 +4,11 @@ import type { App } from 'supertest/types.js';
 
 import { ANTHROPIC_KEY_HEADER, type AssistantReply } from '@bp/shared';
 
-import { LlmProviderFactory } from '../src/assistant/llm-provider.factory.js';
-import { LlmError } from '../src/assistant/llm/llm-error.js';
-import type { LlmProvider } from '../src/assistant/llm/llm.types.js';
-import { FakeProvider } from '../src/assistant/testing/fake-provider.js';
-import { TOOL_NAMES } from '../src/assistant/tools/scenario-tools.js';
+import { LlmError } from '../src/lib/llm/llm-error.js';
+import type { LlmProvider } from '../src/lib/llm/llm.types.js';
+import { LlmProviderFactory } from '../src/modules/assistant/llm-provider.factory.js';
+import { FakeProvider } from '../src/modules/assistant/testing/fake-provider.js';
+import { TOOL_NAMES } from '../src/modules/assistant/tools/scenario-tools.js';
 import { createTestApp } from './test-app.js';
 
 const CASE_2 = {

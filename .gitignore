@@ -10,5 +10,5 @@ coverage/
 .DS_Store
 *.log
 .vercel
-**/src/generated/
+**/src/data/generated/
 next-env.d.ts

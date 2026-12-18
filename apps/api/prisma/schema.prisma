@@ -32,3 +32,19 @@ model Lender {
   createdAt                     DateTime @default(now())
   updatedAt                     DateTime @updatedAt
 }
+
+/// A named client scenario: the inputs a broker entered, plus the results at save time.
+/// `input` and `comparison` are JSON so adding a new client input needs no migration;
+/// the API validates `input` with the shared zod schema on the way in and out.
+model Scenario {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  /// ClientInput (validated by ClientInputSchema).
+  input      Json
+  /// BorrowingComparison computed by the server when the scenario was last saved.
+  comparison Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([updatedAt])
+}

@@ -1,12 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import type { BorrowingComparison, ClientInput, FieldError } from '@bp/shared';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, FolderOpen, Plus, Save } from 'lucide-react';
+import type { BorrowingComparison, ClientInput, FieldError, Scenario } from '@bp/shared';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ResultsPanel } from '@/components/results/results-panel';
+import { SaveScenarioDialog, type SaveMode } from '@/components/scenarios/save-scenario-dialog';
+import { ScenariosSheet } from '@/components/scenarios/scenarios-sheet';
 import { api, ApiError } from '@/lib/api';
+import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ClientForm } from './client-form';
 
@@ -16,6 +19,28 @@ type MobileStep = 'form' | 'results';
 interface Calculation {
   input: ClientInput;
   comparison: BorrowingComparison;
+  /** True when these are the results stored with a scenario, not a fresh calculation. */
+  fromSaved: boolean;
+}
+
+/** The scenario currently open, as last saved. */
+interface OpenScenario {
+  id: string;
+  name: string;
+  savedInput: ClientInput;
+  updatedAt: string;
+}
+
+/** Inputs are plain JSON, so a stable stringify is enough to compare them. */
+const sameInput = (a: ClientInput, b: ClientInput) =>
+  JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
+
+/** Keep ?scenario=<id> in the address bar so a scenario can be bookmarked or reloaded. */
+function setScenarioInUrl(id: string | null) {
+  const url = new URL(window.location.href);
+  if (id) url.searchParams.set('scenario', id);
+  else url.searchParams.delete('scenario');
+  window.history.replaceState(null, '', url);
 }
 
 /**
@@ -24,19 +49,73 @@ interface Calculation {
  *  - Mobile: two steps. Step 1 is the form with a pinned Calculate bar;
  *    step 2 shows results with a way back. The form stays mounted (only hidden),
  *    so going back keeps everything the broker typed.
+ *  - Saved scenarios: open from the sheet, edit in the form, recalculate, save.
  */
 export function CalculatorWorkspace() {
   const [calculation, setCalculation] = useState<Calculation | null>(null);
+  const [scenario, setScenario] = useState<OpenScenario | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<MobileStep>('form');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
+  /** Changing `key` remounts the form, loading `values` (an opened scenario) or blanks. */
+  const [formSeed, setFormSeed] = useState<{ key: number; values?: ClientInput }>({ key: 0 });
+
+  const showScenario = useCallback((s: Scenario, fromSaved: boolean) => {
+    setScenario({ id: s.id, name: s.name, savedInput: s.input, updatedAt: s.updatedAt });
+    setCalculation({ input: s.input, comparison: s.comparison, fromSaved });
+    setScenarioInUrl(s.id);
+  }, []);
+
+  /** Fetches a scenario and loads it into the form and results. All state updates happen after the fetch. */
+  const openScenario = useCallback(
+    (id: string) =>
+      api.getScenario(id).then(
+        (s) => {
+          setError(null);
+          showScenario(s, true);
+          setFormSeed((seed) => ({ key: seed.key + 1, values: s.input }));
+          setStep('results');
+          setSheetOpen(false);
+        },
+        (e: unknown) => {
+          setScenarioInUrl(null);
+          // 400 = malformed id in the link, 404 = deleted: same thing to a broker.
+          const missing = e instanceof ApiError && (e.status === 400 || e.status === 404);
+          setError(
+            missing
+              ? 'That scenario no longer exists, or the link is incomplete.'
+              : e instanceof Error
+                ? e.message
+                : 'Could not open the scenario.',
+          );
+        },
+      ),
+    [showScenario],
+  );
+
+  // Reopen the scenario in the address bar, if any (e.g. after a page reload).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('scenario');
+    if (id) void openScenario(id);
+  }, [openScenario]);
+
+  function newClient() {
+    setScenario(null);
+    setCalculation(null);
+    setError(null);
+    setFormSeed((seed) => ({ key: seed.key + 1 }));
+    setStep('form');
+    setScenarioInUrl(null);
+  }
 
   async function calculate(input: ClientInput): Promise<FieldError[] | void> {
     setSubmitting(true);
     setError(null);
     try {
       const comparison = await api.calculate(input);
-      setCalculation({ input, comparison });
+      setCalculation({ input, comparison, fromSaved: false });
       setStep('results');
       window.scrollTo({ top: 0 });
     } catch (e) {
@@ -47,6 +126,33 @@ export function CalculatorWorkspace() {
     }
   }
 
+  /** Saves the inputs behind the results on screen. Returns an error message, or nothing on success. */
+  async function save(name: string, mode: SaveMode): Promise<string | void> {
+    if (!calculation) return 'Calculate first, then save.';
+    const body = { name, input: calculation.input };
+    try {
+      const saved =
+        mode === 'update' && scenario
+          ? await api.updateScenario(scenario.id, body)
+          : await api.createScenario(body);
+      showScenario(saved, false);
+      setSaveOpen(false);
+    } catch (e) {
+      if (e instanceof ApiError && e.fieldErrors.length > 0) return e.fieldErrors.map((f) => f.message).join('. ');
+      return e instanceof Error ? e.message : 'Could not save the scenario.';
+    }
+  }
+
+  function onDeleted(id: string) {
+    // The results stay on screen, now as an unsaved calculation.
+    if (scenario?.id === id) {
+      setScenario(null);
+      setScenarioInUrl(null);
+    }
+  }
+
+  const unsavedChanges = !!(scenario && calculation && !sameInput(calculation.input, scenario.savedInput));
+
   return (
     <div className="min-h-dvh lg:grid lg:h-dvh lg:grid-cols-[minmax(22rem,1fr)_2fr]">
       <aside
@@ -55,17 +161,33 @@ export function CalculatorWorkspace() {
           step === 'results' && 'max-lg:hidden',
         )}
       >
-        <header className="border-b px-4 py-4 sm:px-6">
-          <p className="text-xs text-muted-foreground lg:hidden">Step 1 of 2</p>
-          <h1 className="font-semibold tracking-tight">Borrowing power</h1>
-          <p className="text-xs text-muted-foreground">Enter the client&apos;s details to compare lenders.</p>
+        <header className="flex items-start gap-2 border-b px-4 py-4 sm:px-6">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted-foreground lg:hidden">Step 1 of 2</p>
+            <h1 className="font-semibold tracking-tight">Borrowing power</h1>
+            <p className="truncate text-xs text-muted-foreground">
+              {scenario ? `Editing: ${scenario.name}` : 'Enter the client’s details to compare lenders.'}
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => setSheetOpen(true)}>
+            <FolderOpen aria-hidden /> Scenarios
+          </Button>
+          <Button variant="ghost" size="sm" onClick={newClient} aria-label="New client">
+            <Plus aria-hidden /> New
+          </Button>
         </header>
         {error && (
           <Alert variant="destructive" className="mx-4 mt-4 w-auto sm:mx-6 lg:hidden">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-        <ClientForm onSubmit={calculate} submitting={submitting} className="flex-1 lg:min-h-0" />
+        <ClientForm
+          key={formSeed.key}
+          initialValues={formSeed.values}
+          onSubmit={calculate}
+          submitting={submitting}
+          className="flex-1 lg:min-h-0"
+        />
       </aside>
 
       <main
@@ -85,25 +207,58 @@ export function CalculatorWorkspace() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
+
+          {calculation && (
+            <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-b pb-4">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{scenario?.name ?? 'Unsaved calculation'}</p>
+                <p className="text-xs text-muted-foreground">
+                  {!scenario && 'Save it to come back to this client later.'}
+                  {scenario && unsavedChanges && 'Recalculated with changed details. Not saved yet.'}
+                  {scenario && !unsavedChanges && calculation.fromSaved &&
+                    `Results as saved on ${formatDateTime(scenario.updatedAt)}. Press Calculate to recalculate with current lender rules.`}
+                  {scenario && !unsavedChanges && !calculation.fromSaved &&
+                    `Saved ${formatDateTime(scenario.updatedAt)}`}
+                </p>
+              </div>
+              <Button
+                variant={!scenario || unsavedChanges ? 'default' : 'outline'}
+                onClick={() => setSaveOpen(true)}
+              >
+                <Save aria-hidden /> {scenario ? 'Save…' : 'Save scenario'}
+              </Button>
+            </div>
+          )}
+
           {calculation ? (
-            <ResultsPanel
-              comparison={calculation.comparison}
-              input={calculation.input}
-              stale={submitting}
-            />
+            <ResultsPanel comparison={calculation.comparison} input={calculation.input} stale={submitting} />
           ) : (
             <div className="grid min-h-[60dvh] place-items-center border border-dashed p-8 text-center">
               <div className="max-w-sm">
                 <p className="font-medium">No results yet</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Fill in the client&apos;s details and press Calculate, or load the example to see how
-                  the three lenders compare.
+                  Fill in the client&apos;s details and press Calculate, load the example, or open a saved
+                  scenario.
                 </p>
               </div>
             </div>
           )}
         </div>
       </main>
+
+      <ScenariosSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        activeId={scenario?.id ?? null}
+        onOpen={(id) => void openScenario(id)}
+        onDeleted={onDeleted}
+      />
+      <SaveScenarioDialog
+        open={saveOpen}
+        onOpenChange={setSaveOpen}
+        currentName={scenario?.name ?? null}
+        onSave={save}
+      />
     </div>
   );
 }

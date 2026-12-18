@@ -32,3 +32,8 @@ export function formatNumber(value: number): string {
 export function formatPercent(pct: number): string {
   return `${new Intl.NumberFormat('en-AU', { maximumFractionDigits: 2 }).format(pct)}%`;
 }
+
+/** "18 Dec 2026, 2:30 pm" */
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+}

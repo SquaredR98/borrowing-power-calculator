@@ -2,6 +2,9 @@ import type {
   BorrowingComparison,
   ClientInput,
   FieldError,
+  SaveScenarioRequest,
+  Scenario,
+  ScenarioSummary,
   ValidationErrorResponse,
 } from '@bp/shared';
 
@@ -46,10 +49,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (response.status === 400 && isValidationError(body)) {
     throw new ApiError('Some details need fixing.', 400, body.errors);
   }
+  if (response.status === 404) throw new ApiError('That scenario no longer exists.', 404);
   throw new ApiError('Something went wrong on our side. Please try again.', response.status);
 }
 
 export const api = {
   calculate: (input: ClientInput) =>
     request<BorrowingComparison>('/calculate', { method: 'POST', body: JSON.stringify(input) }),
+
+  listScenarios: () => request<ScenarioSummary[]>('/scenarios'),
+  getScenario: (id: string) => request<Scenario>(`/scenarios/${encodeURIComponent(id)}`),
+  createScenario: (body: SaveScenarioRequest) =>
+    request<Scenario>('/scenarios', { method: 'POST', body: JSON.stringify(body) }),
+  updateScenario: (id: string, body: SaveScenarioRequest) =>
+    request<Scenario>(`/scenarios/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteScenario: (id: string) =>
+    request<void>(`/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };

@@ -80,6 +80,8 @@ const SECTIONS: {
 interface ClientFormProps {
   onSubmit: (input: ClientInput) => Promise<FieldError[] | void>;
   submitting: boolean;
+  /** Values to start from (an opened scenario). Change the component key to load new ones. */
+  initialValues?: ClientInput;
   className?: string;
 }
 
@@ -99,11 +101,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  *  - fields scroll; the action bar stays pinned to the bottom (sidebar on desktop, viewport on mobile);
  *  - fields go two-up when the *form's own width* allows (container query), not the screen's.
  */
-export function ClientForm({ onSubmit, submitting, className }: ClientFormProps) {
+export function ClientForm({ onSubmit, submitting, initialValues, className }: ClientFormProps) {
   const form = useForm<FormValues, unknown, ClientInput>({
     // The same zod schema the API uses, so browser and server agree on what's valid.
     resolver: zodResolver(ClientInputSchema),
-    defaultValues: EMPTY,
+    defaultValues: initialValues ?? EMPTY,
     mode: 'onTouched',
   });
 

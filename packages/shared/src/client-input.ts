@@ -13,9 +13,13 @@ import { z } from 'zod';
 /** Upper bound for any dollar amount. Stops typos like 1e12 producing nonsense. */
 export const MAX_AMOUNT = 100_000_000;
 
+/** "is required" when the field was left blank, "must be a number" for anything else. */
+const numberError = (label: string) => (issue: { input: unknown }) =>
+  issue.input === undefined ? `${label} is required` : `${label} must be a number`;
+
 const money = (label: string) =>
   z
-    .number({ error: `${label} must be a number` })
+    .number({ error: numberError(label) })
     .finite(`${label} must be a number`)
     .min(0, `${label} can't be negative`)
     .max(MAX_AMOUNT, `${label} looks too large`);
@@ -26,7 +30,7 @@ export type ApplicantType = (typeof APPLICANT_TYPES)[number];
 export const ClientInputSchema = z.object({
   applicantType: z.enum(APPLICANT_TYPES, { error: 'Choose single or couple' }),
   dependants: z
-    .number({ error: 'Dependants must be a number' })
+    .number({ error: numberError('Dependants') })
     .int('Dependants must be a whole number')
     .min(0, "Dependants can't be negative")
     .max(20, 'Dependants must be 20 or fewer'),
@@ -45,7 +49,7 @@ export const ClientInputSchema = z.object({
   /** Sum of all credit card limits (the limit, not the amount owed). */
   creditCardLimits: money('Credit card limits'),
   loanTermYears: z
-    .number({ error: 'Loan term must be a number' })
+    .number({ error: numberError('Loan term') })
     .int('Loan term must be whole years')
     .min(1, 'Loan term must be at least 1 year')
     .max(40, 'Loan term must be 40 years or fewer')

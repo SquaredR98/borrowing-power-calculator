@@ -1,0 +1,29 @@
+/** Display helpers. Formatting only; no maths happens in the browser. */
+
+const aud = new Intl.NumberFormat('en-AU', {
+  style: 'currency',
+  currency: 'AUD',
+  maximumFractionDigits: 0,
+});
+
+const audCents = new Intl.NumberFormat('en-AU', {
+  style: 'currency',
+  currency: 'AUD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** $935,000 */
+export function formatCurrency(amount: number): string {
+  return aud.format(amount);
+}
+
+/** $5,660.01 */
+export function formatCurrencyCents(amount: number): string {
+  return audCents.format(amount);
+}
+
+/** 12800 → "12,800" (for inputs, no $ sign). */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('en-AU', { maximumFractionDigits: 2 }).format(value);
+}

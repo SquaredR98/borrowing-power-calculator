@@ -185,6 +185,7 @@ describe('input validation', () => {
 
   it.each([
     ['negative income', { netMonthlyIncome: -1 }, "can't be negative"],
+    ['missing income', { netMonthlyIncome: undefined }, 'Net monthly income is required'],
     ['fractional dependants', { dependants: 1.5 }, 'whole number'],
     ['zero-year term', { loanTermYears: 0 }, 'at least 1 year'],
     ['41-year term', { loanTermYears: 41 }, '40 years or fewer'],

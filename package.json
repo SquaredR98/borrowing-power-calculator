@@ -14,7 +14,10 @@
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
     "format": "prettier --write .",
-    "postinstall": "pnpm --filter @bp/shared build"
+    "postinstall": "pnpm --filter @bp/shared build && pnpm --filter @bp/api db:generate",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "pnpm --filter @bp/api db:migrate",
+    "db:seed": "pnpm --filter @bp/api db:seed"
   },
   "devDependencies": {
     "prettier": "^3.4.2"

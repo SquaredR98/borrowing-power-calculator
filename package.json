@@ -7,13 +7,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
+    "dev": "pnpm -r --parallel dev",
     "dev:api": "pnpm --filter @bp/api start:dev",
     "dev:web": "pnpm --filter @bp/web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "postinstall": "pnpm --filter @bp/shared build"
   },
   "devDependencies": {
     "prettier": "^3.4.2"

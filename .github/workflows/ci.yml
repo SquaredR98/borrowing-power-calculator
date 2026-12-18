@@ -1,0 +1,127 @@
+# CI: runs on every push and pull request.
+#   test   → install, migrate + seed a real Postgres, type-check, lint, unit + e2e tests, build everything
+#   docker → build the API image, smoke-test the real container, push it to GHCR (main only)
+# Deployment is added in deploy.yml (milestone 10).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bp
+          POSTGRES_PASSWORD: bp
+          POSTGRES_DB: borrowing_power
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U bp -d borrowing_power"
+          --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      # Throwaway CI database; not a secret.
+      DATABASE_URL: postgresql://bp:bp@localhost:5432/borrowing_power?schema=public
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install (also builds packages/shared and generates the Prisma client)
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate and seed the test database
+        run: |
+          pnpm --filter @bp/api exec prisma migrate deploy
+          pnpm --filter @bp/api exec tsx src/seed.ts --reset
+
+      - name: Type-check
+        run: |
+          pnpm --filter @bp/api exec tsc --noEmit -p tsconfig.json
+          pnpm --filter @bp/web exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests (incl. the brief's 9 reference cases)
+        run: pnpm --filter @bp/api test
+
+      - name: End-to-end API tests
+        run: pnpm --filter @bp/api test:e2e
+
+      - name: Build shared, api and web
+        run: pnpm build
+
+  docker:
+    name: Docker image
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push to GitHub Container Registry
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bp
+          POSTGRES_PASSWORD: bp
+          POSTGRES_DB: smoke
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U bp -d smoke"
+          --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Image name (GHCR needs lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/api" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          load: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test the container against an empty database
+        run: |
+          docker run -d --name api --network host \
+            -e DATABASE_URL="postgresql://bp:bp@localhost:5432/smoke?schema=public" \
+            -e PORT=4000 "$IMAGE:$GITHUB_SHA"
+          for i in $(seq 1 60); do curl -fs localhost:4000/api/health && break; sleep 1; done
+          # Reference case 1, Lender C must be $607,000
+          curl -fs -X POST localhost:4000/api/calculate -H 'content-type: application/json' \
+            -d '{"applicantType":"single","dependants":0,"netMonthlyIncome":7500,"grossAnnualIncome":130000,"rentalMonthlyIncome":0,"declaredMonthlyExpenses":2200,"existingMonthlyRepayments":0,"existingLoanBalances":0,"creditCardLimits":10000}' \
+            | tee /tmp/case1.json | grep -q '"maxBorrowing":607000'
+        # On failure, show what the container printed.
+      - if: failure()
+        run: docker logs api || true
+
+      - name: Push to GHCR (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"

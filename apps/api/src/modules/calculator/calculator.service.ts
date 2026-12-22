@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+
 import type { BorrowingComparison, ClientInput } from '@bp/shared';
+
 import { LendersRepository } from '../../data/repositories/lenders.repository.js';
 import { compareLenders } from '../../lib/calculator/borrowing-power.js';
 

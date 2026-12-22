@@ -1,11 +1,13 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import type { z } from 'zod';
+
 import {
   SaveScenarioSchema,
   ScenarioIdSchema,
   type Scenario,
   type ScenarioSummary,
 } from '@bp/shared';
-import type { z } from 'zod';
+
 import { ScenariosService } from './scenarios.service.js';
 
 type SaveScenarioBody = z.output<typeof SaveScenarioSchema>;

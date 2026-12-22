@@ -1,6 +1,8 @@
 import { ArgumentsHost, Catch, ExceptionFilter } from '@nestjs/common';
 import type { Response } from 'express';
+
 import type { AssistantErrorCode, AssistantErrorResponse } from '@bp/shared';
+
 import { LlmError } from '../../lib/llm/llm-error.js';
 
 /** How each assistant failure reaches the browser. The rest of the app is unaffected. */

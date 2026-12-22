@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+
 import type { AssistantStatus } from '@bp/shared';
+
 import { env } from '../../config/env.js';
 import { AnthropicProvider, checkAnthropicKey } from '../../lib/llm/anthropic.provider.js';
 import { LlmError } from '../../lib/llm/llm-error.js';
 import type { LlmProvider } from '../../lib/llm/llm.types.js';
-import { OllamaProvider, ollamaHasModel } from '../../lib/llm/ollama.provider.js';
+import { ollamaHasModel, OllamaProvider } from '../../lib/llm/ollama.provider.js';
 
 /**
  * Picks the model for a request:

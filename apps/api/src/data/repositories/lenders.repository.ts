@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+
 import type { LenderRules } from '@bp/shared';
-import { PrismaService } from '../prisma/prisma.service.js';
+
 import { toLenderRules } from '../mappers/lender.mapper.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 /** Reads lender rules from the database. The only place that queries the Lender table. */
 @Injectable()

@@ -1,5 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
+
 import type { LenderRules } from '@bp/shared';
+
 import { LendersRepository } from '../../data/repositories/lenders.repository.js';
 
 @Controller('lenders')

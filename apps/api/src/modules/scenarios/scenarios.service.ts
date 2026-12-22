@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+
 import type { ClientInput, Scenario, ScenarioSummary } from '@bp/shared';
-import { CalculatorService } from '../calculator/calculator.service.js';
+
 import { toScenario, toScenarioSummary } from '../../data/mappers/scenario.mapper.js';
 import { ScenariosRepository } from '../../data/repositories/scenarios.repository.js';
+import { CalculatorService } from '../calculator/calculator.service.js';
 
 interface SaveScenario {
   name: string;

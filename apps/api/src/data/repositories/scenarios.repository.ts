@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
+
 import type { BorrowingComparison, ClientInput } from '@bp/shared';
-import { Prisma } from '../generated/prisma/client.js';
-import type { Scenario as ScenarioRow } from '../generated/prisma/client.js';
+
+import { Prisma, type Scenario as ScenarioRow } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 interface ScenarioData {

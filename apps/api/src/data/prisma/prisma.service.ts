@@ -1,7 +1,8 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client.js';
+
 import { env } from '../../config/env.js';
+import { PrismaClient } from '../generated/prisma/client.js';
 
 /** The database client, shared app-wide through Nest's dependency injection. */
 @Injectable()

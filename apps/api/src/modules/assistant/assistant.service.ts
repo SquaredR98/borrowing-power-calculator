@@ -1,17 +1,19 @@
 import { Injectable } from '@nestjs/common';
+
 import type { AssistantReply, ChatMessage, ClientInput, Evidence } from '@bp/shared';
-import { CalculatorService } from '../calculator/calculator.service.js';
+
 import { env } from '../../config/env.js';
-import { logAiCall } from '../../utils/ai-call-log.js';
-import { LlmProviderFactory } from './llm-provider.factory.js';
 import { LlmError } from '../../lib/llm/llm-error.js';
 import type { LlmMessage } from '../../lib/llm/llm.types.js';
-import { buildSystemPrompt, PROMPT_VERSION } from './prompt.js';
-import { ScenarioTools, TOOL_SPECS } from './tools/scenario-tools.js';
 import {
   collectKnownNumbers,
   findUnverifiedNumbers,
 } from '../../lib/number-check/verify-numbers.js';
+import { logAiCall } from '../../utils/ai-call-log.js';
+import { CalculatorService } from '../calculator/calculator.service.js';
+import { LlmProviderFactory } from './llm-provider.factory.js';
+import { buildSystemPrompt, PROMPT_VERSION } from './prompt.js';
+import { ScenarioTools, TOOL_SPECS } from './tools/scenario-tools.js';
 
 interface ChatRequest {
   input: ClientInput;

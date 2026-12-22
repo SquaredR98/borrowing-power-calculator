@@ -8,13 +8,15 @@ import {
   Post,
   UseFilters,
 } from '@nestjs/common';
+import type { z } from 'zod';
+
 import {
   ANTHROPIC_KEY_HEADER,
   AssistantChatRequestSchema,
   type AssistantReply,
   type AssistantStatus,
 } from '@bp/shared';
-import type { z } from 'zod';
+
 import { AssistantService } from './assistant.service.js';
 import { LlmErrorFilter } from './llm-error.filter.js';
 import { LlmProviderFactory } from './llm-provider.factory.js';

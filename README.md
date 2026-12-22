@@ -4,18 +4,19 @@ A web app that shows how much a property investor can borrow from three lenders,
 
 **Live:** _to be added after deployment_ · **API health:** _to be added_
 
-| Brief requirement                                                                                 | Status                                                      |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Client details form with validation                                                               | ✅ shared zod schema in the browser and the API             |
-| Lender rules in the database, not in code                                                         | ✅ adding a lender is a data change                         |
-| Calculation rules, the 9 reference cases exact                                                    | ✅ unit tests, exact to the cent                            |
-| Results: side by side, best highlighted, per-lender breakdown, mobile                             | ✅                                                          |
-| Saved scenarios: save, list, reopen, edit, recalculate                                            | ✅                                                          |
-| AI assistant: tool calling for every number, numbers shown, in scope, graceful failure, keys safe | ✅                                                          |
-| Docker image, GitHub Actions build and deploy                                                     | ✅ pipeline ready; live once hosting accounts are connected |
-| Tests (Vitest)                                                                                    | ✅ 56 unit + 25 end-to-end                                  |
-| Stretch: logging for every AI call                                                                | ✅                                                          |
-| Stretch: evaluation set, admin screen, PDF export                                                 | ❌ not done (see Known gaps)                                |
+| Brief requirement                                                                                 | Status                                                                                   |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Client details form with validation                                                               | ✅ shared zod schema in the browser and the API                                          |
+| Lender rules in the database, not in code                                                         | ✅ adding a lender is a data change                                                      |
+| Calculation rules, the 9 reference cases exact                                                    | ✅ unit tests, exact to the cent                                                         |
+| Results: side by side, best highlighted, per-lender breakdown, mobile                             | ✅                                                                                       |
+| Saved scenarios: save, list, reopen, edit, recalculate                                            | ✅                                                                                       |
+| AI assistant: tool calling for every number, numbers shown, in scope, graceful failure, keys safe | ✅                                                                                       |
+| Docker image, GitHub Actions build and deploy                                                     | ✅ pipeline ready; live once hosting accounts are connected                              |
+| Tests (Vitest)                                                                                    | ✅ 62 unit + 25 end-to-end                                                               |
+| Stretch: logging for every AI call                                                                | ✅                                                                                       |
+| Stretch: evaluation set (10 questions + scoring script)                                           | ✅ 10/10 on three runs with the local model ([apps/api/evals](apps/api/evals/README.md)) |
+| Stretch: admin screen, PDF export                                                                 | ❌ not done (see Known gaps)                                                             |
 
 ---
 
@@ -41,6 +42,7 @@ pnpm dev                                       # web → http://localhost:3000 �
 pnpm --filter @bp/api test       # unit: the 9 reference cases, edge cases, validation, AI tools, number checks
 pnpm --filter @bp/api test:e2e   # HTTP tests against the real app and database (needs pnpm db:up)
 pnpm lint && pnpm format:check   # lint (incl. layering rules) and formatting
+pnpm --filter @bp/api eval       # AI evaluation: 10 questions against the real model (Ollama, or EVAL_ANTHROPIC_KEY)
 ```
 
 **Docker image of the API:**
@@ -108,6 +110,7 @@ formats numbers only               scenarios · AI assistant
 
 - **The model never does arithmetic.** Two tools, `calculate_borrowing_power` (what-ifs) and `rank_borrowing_constraints` (what helps most), run the real calculator. Tool results reach the model pre-formatted, with differences already computed ("+$47,000"), so it copies figures rather than calculating them.
 - **Every answer is checked.** The server pulls each amount out of the reply and compares it with the numbers the model was given. Mismatches are flagged in the UI ("Check $9,000: this did not come from the calculator"), not hidden.
+- **An evaluation set measures it.** Ten questions scored on facts rather than wording: the right tool, **exactly** the right inputs changed, the key figure quoted, zero unverified numbers, out-of-scope questions declined. The local 4B model scores 10/10 on three consecutive runs. _Trade-off:_ it needs a real model, so it runs on demand rather than in CI (the scorer itself is unit-tested in CI).
 - **The calculations behind each answer are shown** as tables under it, so a broker can check them.
 - **One server-side loop for two providers:** Ollama (local, free) and Claude via the official SDK. _Trade-off:_ a hand-written loop instead of the SDK's beta tool runner, so both providers share the same code and tests.
 - **No server API key.** A broker uses their own Anthropic key: it's kept only in the page's memory, sent per request over HTTPS, and never stored, logged or returned (an e2e test checks it isn't echoed). "API keys never reach the browser" is about the server's secrets; a user's own key necessarily starts in their browser. _Trade-off:_ reviewers need their own key to try Claude on the live site.
@@ -175,18 +178,19 @@ I built this with **Claude Code** (Anthropic) in VS Code. Honestly: **Claude wro
 
 ## Known gaps and what I'd do next
 
-| Gap                                                                                                             | Next step                                                                         |
-| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Stretch goals not done: AI evaluation set, admin screen for lender rules, PDF export                            | Evaluation first: 10 questions with expected facts, scored from the tool evidence |
-| Money as floats                                                                                                 | Integer cents or a decimal library throughout the calculator                      |
-| No warning when net monthly income × 12 exceeds gross annual (a likely typo)                                    | A non-blocking hint under the field                                               |
-| When gross income is 0, a lender card's reason says "existing debts exceed the DTI cap"                         | Distinguish "no income to lend against"                                           |
-| Editing the form after a result doesn't flag the results as stale, and Save stores the last _calculated_ inputs | A "details changed, recalculate" banner                                           |
-| No web unit tests (logic is tested in the API)                                                                  | Vitest for the web, starting with the money input parser                          |
-| The assistant endpoint isn't rate limited; answers aren't streamed                                              | `@nestjs/throttler`; server-sent events                                           |
-| Chat history isn't saved with a scenario                                                                        | Store it alongside the scenario                                                   |
-| The scenario list has no search or pagination, and concurrent edits are last-write-wins                         | Query + paging; reject stale updates with 409                                     |
-| The Docker image is ~870 MB (the Prisma CLI is kept for start-up migrations)                                    | Run migrations as a one-off job                                                   |
-| Render's free tier sleeps after ~15 min idle (~50 s cold start)                                                 | A paid instance, or a keep-alive ping                                             |
-| End-to-end tests use the development database (they clean up after themselves)                                  | A dedicated test database                                                         |
-| GitHub Actions are pinned to major versions                                                                     | Pin to commit SHAs                                                                |
+| Gap                                                                                                             | Next step                                                                                    |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Stretch goals not done: admin screen for lender rules, PDF export                                               | Admin screen protected by a server-side admin token; PDF generated from the server's numbers |
+| The AI evaluation isn't in CI (it needs a real model)                                                           | Run it nightly against Claude with a CI-held key, and fail on a score drop                   |
+| Money as floats                                                                                                 | Integer cents or a decimal library throughout the calculator                                 |
+| No warning when net monthly income × 12 exceeds gross annual (a likely typo)                                    | A non-blocking hint under the field                                                          |
+| When gross income is 0, a lender card's reason says "existing debts exceed the DTI cap"                         | Distinguish "no income to lend against"                                                      |
+| Editing the form after a result doesn't flag the results as stale, and Save stores the last _calculated_ inputs | A "details changed, recalculate" banner                                                      |
+| No web unit tests (logic is tested in the API)                                                                  | Vitest for the web, starting with the money input parser                                     |
+| The assistant endpoint isn't rate limited; answers aren't streamed                                              | `@nestjs/throttler`; server-sent events                                                      |
+| Chat history isn't saved with a scenario                                                                        | Store it alongside the scenario                                                              |
+| The scenario list has no search or pagination, and concurrent edits are last-write-wins                         | Query + paging; reject stale updates with 409                                                |
+| The Docker image is ~870 MB (the Prisma CLI is kept for start-up migrations)                                    | Run migrations as a one-off job                                                              |
+| Render's free tier sleeps after ~15 min idle (~50 s cold start)                                                 | A paid instance, or a keep-alive ping                                                        |
+| End-to-end tests use the development database (they clean up after themselves)                                  | A dedicated test database                                                                    |
+| GitHub Actions are pinned to major versions                                                                     | Pin to commit SHAs                                                                           |

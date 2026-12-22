@@ -12,3 +12,4 @@ coverage/
 .vercel
 **/src/data/generated/
 next-env.d.ts
+**/evals/results/

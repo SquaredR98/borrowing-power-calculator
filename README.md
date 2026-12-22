@@ -52,6 +52,18 @@ docker run -p 4000:4000 -e DATABASE_URL="postgresql://bp:bp@host.docker.internal
 
 On start the container applies migrations, adds any missing lenders, then serves the API.
 
+**Adding a lender (no code change):** lender rules live in the `lenders` table, so a new lender is one insert. It then appears everywhere: the comparison cards, the breakdown, saved scenarios and the assistant.
+
+```bash
+docker exec borrowing-power-db-1 psql -U bp -d borrowing_power -c "
+  INSERT INTO lenders (id, name, interest_rate_pct, assessment_buffer_pct, rental_income_share_pct,
+    credit_card_commitment_pct, min_living_expenses_single, min_living_expenses_couple,
+    min_living_expenses_per_dependant, max_debt_to_income, sort_order, updated_at)
+  VALUES ('lender-d', 'Lender D', 5.99, 3.0, 80, 3.0, 2600, 3800, 950, 6.5, 3, now());"
+```
+
+Retire a lender without deleting it: `UPDATE lenders SET is_active = false WHERE id = 'lender-d';`. You can also edit rows in a browser with `npx prisma studio` (run in `apps/api`).
+
 ---
 
 ## How it fits together
@@ -120,7 +132,7 @@ I built this with **Claude Code** (Anthropic) in VS Code. Honestly: **Claude wro
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Way of working    | Milestone-by-milestone commits for a real history; every decision written down                                                                                                                                                                                                   |
 | Database naming   | I started mapping the database columns to snake_case in the Prisma schema; Claude reviewed it (three typos, and Prisma's generated migration would have dropped the tables), then completed it with a hand-written migration that renames tables and columns without losing data |
-| UI                | Form as a fixed sidebar (1/3 form, 2/3 results), two fields per row, a two-step mobile flow with the CTA pinned to the bottom, square corners                                                                                                                                    |
+| UI                | Form as a fixed sidebar (1/3 form, 2/3 results), two fields per row, a two-step mobile flow with the CTA pinned to the bottom; later, a deep-teal brand colour and small rounded corners (replacing an earlier square, black-and-white look)                                     |
 | API structure     | Split into a data layer (repositories, mappers), feature modules (controllers, services) and lib/utils for reusable code, with lint rules so the structure can't erode                                                                                                           |
 | Front-end styling | Each component as `Component/index.tsx` + `styles.module.css` with Tailwind via `@apply`                                                                                                                                                                                         |
 | Code style        | Formatting rules for consistent, readable files: Prettier with sorted imports and Tailwind classes, checked in CI                                                                                                                                                                |
@@ -156,6 +168,8 @@ I built this with **Claude Code** (Anthropic) in VS Code. Honestly: **Claude wro
 - **Incomes are combined** for all applicants, as the brief's inputs suggest; there's no per-applicant breakdown.
 - **Credit cards:** the input is the total _limit_, not the balance owed (the brief's commitment rule is a share of the limit).
 - **The assistant's "what helps most" changes** are a fixed set (pay off loans, close cards, 10% lower expenses, 10% higher income, a 30-year term), tried one at a time.
+- **Adding a lender is a data operation, not a UI feature.** The brief requires lenders to be addable "without changing code"; storing the rules in the database meets that, and a lender is added with an SQL insert, Prisma Studio or the seed (see "Adding a lender" above). An admin screen is listed in the brief as an optional stretch goal and isn't built.
+- **New lenders, not new kinds of rule.** "Without changing code" is taken to mean a new lender using the existing rule types (rate, buffer, rental share, card commitment, living-expense minimums, DTI). A new _kind_ of rule, such as a minimum assessment-rate floor, changes the calculation, so it needs a migration and a code change.
 
 ---
 

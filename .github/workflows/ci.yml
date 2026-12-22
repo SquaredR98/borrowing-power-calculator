@@ -141,14 +141,20 @@ jobs:
     needs: [test, docker]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Secrets and variables below come from the "production" environment
-    # (GitHub → Settings → Environments → production); repository-level ones work too.
+    # Every secret and setting lives in ONE place: GitHub → Settings → Environments →
+    # production. This job copies the API's settings to Render and the API address to
+    # Vercel, so neither render.yaml nor the Render/Vercel dashboards hold any values.
     environment: production
     env:
-      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      # Secrets (environment → "Environment secrets")
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }} # Neon, direct connection (no -pooler)
+      ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }} # optional: leave unset for a read-only /admin
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      # Variables (environment → "Environment variables"; not secret)
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }} # e.g. srv-abc123
       API_URL: ${{ vars.API_URL }} # e.g. https://borrowing-power-api.onrender.com (no /api)
       WEB_URL: ${{ vars.WEB_URL }} # e.g. https://borrowing-power.vercel.app
     steps:
@@ -156,7 +162,7 @@ jobs:
         id: config
         run: |
           missing=""
-          for v in RENDER_DEPLOY_HOOK_URL VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID API_URL WEB_URL; do
+          for v in RENDER_API_KEY RENDER_SERVICE_ID DATABASE_URL VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID API_URL WEB_URL; do
             [ -z "${!v}" ] && missing="$missing $v"
           done
           if [ -n "$missing" ]; then
@@ -166,9 +172,28 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Replaces the service's environment variables with these. jq builds the JSON, so
+      # values are never pasted into shell code; Render's response echoes the values,
+      # so it's discarded rather than printed.
+      - name: Send the API's settings to Render
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          jq -n --arg db "$DATABASE_URL" --arg origin "$WEB_URL" --arg admin "$ADMIN_TOKEN" '
+            [ { key: "DATABASE_URL", value: $db },
+              { key: "WEB_ORIGIN", value: $origin } ]
+            + (if $admin == "" then [] else [ { key: "ADMIN_TOKEN", value: $admin } ] end)
+          ' > "$RUNNER_TEMP/render-env.json"
+          curl -fsS -X PUT "https://api.render.com/v1/services/$RENDER_SERVICE_ID/env-vars" \
+            -H "Authorization: Bearer $RENDER_API_KEY" -H 'content-type: application/json' \
+            --data @"$RUNNER_TEMP/render-env.json" -o /dev/null
+          rm "$RUNNER_TEMP/render-env.json"
+
       - name: Deploy API to Render
         if: steps.config.outputs.ready == 'true'
-        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+        run: |
+          curl -fsS -X POST "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys" \
+            -H "Authorization: Bearer $RENDER_API_KEY" -H 'content-type: application/json' \
+            -d '{"clearCache":"do_not_clear"}' -o /dev/null
 
       - name: Wait for the new API version, then smoke-test it
         if: steps.config.outputs.ready == 'true'
@@ -205,6 +230,11 @@ jobs:
         run: |
           npm i -g vercel@latest
           vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          # The web app's API address is baked in at build time; it comes from API_URL,
+          # replacing any value set in the Vercel dashboard.
+          env_file=.vercel/.env.production.local
+          sed -i '/^NEXT_PUBLIC_API_URL=/d' "$env_file"
+          echo "NEXT_PUBLIC_API_URL=$API_URL/api" >> "$env_file"
           vercel build --prod --token="$VERCEL_TOKEN"
           vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
 

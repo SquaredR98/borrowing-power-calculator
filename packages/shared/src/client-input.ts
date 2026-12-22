@@ -20,7 +20,6 @@ const numberError = (label: string) => (issue: { input: unknown }) =>
 const money = (label: string) =>
   z
     .number({ error: numberError(label) })
-    .finite(`${label} must be a number`)
     .min(0, `${label} can't be negative`)
     .max(MAX_AMOUNT, `${label} looks too large`);
 

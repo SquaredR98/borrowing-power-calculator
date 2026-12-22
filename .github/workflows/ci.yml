@@ -1,7 +1,8 @@
 # CI: runs on every push and pull request.
 #   test   → install, migrate + seed a real Postgres, type-check, lint, unit + e2e tests, build everything
 #   docker → build the API image, smoke-test the real container, push it to GHCR (main only)
-# Deployment is added in deploy.yml (milestone 10).
+#   deploy → (main only) deploy the API to Render, wait for the new version, smoke-test it,
+#            then build and deploy the web app to Vercel. Skips cleanly until secrets are set.
 name: CI
 
 on:
@@ -128,3 +129,79 @@ jobs:
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:latest"
+
+  deploy:
+    name: Deploy (main only)
+    needs: [test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      # Set in GitHub → Settings → Secrets and variables → Actions.
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      API_URL: ${{ vars.API_URL }} # e.g. https://borrowing-power-api.onrender.com (no /api)
+      WEB_URL: ${{ vars.WEB_URL }} # e.g. https://borrowing-power.vercel.app
+    steps:
+      - name: Check deployment is configured
+        id: config
+        run: |
+          missing=""
+          for v in RENDER_DEPLOY_HOOK_URL VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID API_URL WEB_URL; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Deployment skipped: not configured yet (missing:$missing)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy API to Render
+        if: steps.config.outputs.ready == 'true'
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+
+      - name: Wait for the new API version, then smoke-test it
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          want="${GITHUB_SHA:0:12}"
+          got=""
+          for i in $(seq 1 90); do
+            got=$(curl -fs "$API_URL/api/health" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
+            if [ "$got" = "$want" ]; then echo "API is running $got"; break; fi
+            sleep 10
+          done
+          if [ "$got" != "$want" ]; then
+            echo "::error::API is still on '$got' after 15 minutes (wanted $want)"
+            exit 1
+          fi
+          # Reference case 1 from the brief: Lender C must be $607,000.
+          curl -fsS -X POST "$API_URL/api/calculate" -H 'content-type: application/json' \
+            -d '{"applicantType":"single","dependants":0,"netMonthlyIncome":7500,"grossAnnualIncome":130000,"rentalMonthlyIncome":0,"declaredMonthlyExpenses":2200,"existingMonthlyRepayments":0,"existingLoanBalances":0,"creditCardLimits":10000}' \
+            | grep -q '"maxBorrowing":607000'
+          echo "Live reference case 1 OK"
+
+      - uses: actions/checkout@v5
+        if: steps.config.outputs.ready == 'true'
+      - uses: pnpm/action-setup@v4
+        if: steps.config.outputs.ready == 'true'
+      - uses: actions/setup-node@v5
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Deploy web to Vercel
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          npm i -g vercel@latest
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Smoke-test the live site
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          curl -fsS "$WEB_URL" | grep -q "Borrowing power"
+          echo "Live web OK"

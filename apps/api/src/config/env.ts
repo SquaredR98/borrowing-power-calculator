@@ -11,7 +11,19 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-  WEB_ORIGIN: z.string().default('http://localhost:3000'),
+  /** Browser origins allowed to call the API, comma-separated (e.g. the Vercel URL, http://localhost:3000). */
+  WEB_ORIGIN: z
+    .string()
+    .default('http://localhost:3000')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((o) => o.trim().replace(/\/$/, '')) // "https://x.app/" → "https://x.app"
+        .filter(Boolean),
+    ),
+  /** Shown by /api/health so deployments can be verified. Render sets RENDER_GIT_COMMIT itself. */
+  APP_VERSION: z.string().optional(),
+  RENDER_GIT_COMMIT: z.string().optional(),
 
   // AI assistant. Ollama is optional (local development); Claude always uses the broker's own key.
   OLLAMA_URL: z.preprocess((v) => (v === '' ? undefined : v), z.url().optional()),

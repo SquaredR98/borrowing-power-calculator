@@ -1,0 +1,24 @@
+# Render Blueprint for the API (https://render.com/docs/blueprint-spec).
+# Render builds apps/api/Dockerfile from this repo. Deploys are triggered by CI
+# (deploy hook) after tests pass, not by every push, so autoDeploy is off.
+services:
+  - type: web
+    name: borrowing-power-api
+    runtime: docker
+    plan: free
+    region: singapore # closest Render region to Australia; put Neon in Singapore too
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      # Set these two in the Render dashboard (never in the repo).
+      - key: DATABASE_URL # Neon connection string
+        sync: false
+      - key: WEB_ORIGIN # the Vercel URL, e.g. https://borrowing-power.vercel.app
+        sync: false
+      # Brokers bring their own Anthropic key; there is no server key and no local model.
+      - key: OLLAMA_URL
+        value: ''
+      - key: ANTHROPIC_MODEL
+        value: claude-opus-5-5

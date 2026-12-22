@@ -32,7 +32,13 @@ describe('API (e2e)', () => {
   });
 
   it('GET /api/health', () => {
-    return request(app.getHttpServer()).get('/api/health').expect(200).expect({ status: 'ok' });
+    return request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('ok');
+        expect(typeof body.version).toBe('string');
+      });
   });
 
   it('GET /api/lenders returns the seeded lenders in order', async () => {

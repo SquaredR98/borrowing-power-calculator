@@ -15,7 +15,7 @@ export async function createTestApp(
 ): Promise<INestApplication<App>> {
   const moduleRef = await customise(Test.createTestingModule({ imports: [AppModule] })).compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
-  configureApp(app, 'http://localhost:3000');
+  configureApp(app, ['http://localhost:3000']);
   await app.init();
   return app;
 }

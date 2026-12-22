@@ -1,4 +1,10 @@
 // Database schema. Change this, then run `pnpm db:migrate --name <change>` to create a migration.
+//
+// Naming: TypeScript uses camelCase; the database uses snake_case, plural table names.
+// Every multi-word field has an @map, every model an @@map. Single-word fields (id, name,
+// input, comparison) are already the same in both, so they need no @map.
+// Renaming a mapped column? Prisma generates DROP + ADD (data loss): edit the migration
+// to use ALTER TABLE ... RENAME COLUMN instead (see 20261222_snake_case_names).
 
 generator client {
   provider            = "prisma-client"
@@ -17,20 +23,22 @@ datasource db {
 model Lender {
   id                            String   @id
   name                          String   @unique
-  interestRatePct               Decimal  @db.Decimal(5, 2)
-  assessmentBufferPct           Decimal  @db.Decimal(5, 2)
-  rentalIncomeSharePct          Decimal  @db.Decimal(5, 2)
-  creditCardCommitmentPct       Decimal  @db.Decimal(5, 2)
-  minLivingExpensesSingle       Decimal  @db.Decimal(12, 2)
-  minLivingExpensesCouple       Decimal  @db.Decimal(12, 2)
-  minLivingExpensesPerDependant Decimal  @db.Decimal(12, 2)
-  maxDebtToIncome               Decimal  @db.Decimal(5, 2)
+  interestRatePct               Decimal  @map("interest_rate_pct") @db.Decimal(5, 2)
+  assessmentBufferPct           Decimal  @map("assessment_buffer_pct") @db.Decimal(5, 2)
+  rentalIncomeSharePct          Decimal  @map("rental_income_share_pct") @db.Decimal(5, 2)
+  creditCardCommitmentPct       Decimal  @map("credit_card_commitment_pct") @db.Decimal(5, 2)
+  minLivingExpensesSingle       Decimal  @map("min_living_expenses_single") @db.Decimal(12, 2)
+  minLivingExpensesCouple       Decimal  @map("min_living_expenses_couple") @db.Decimal(12, 2)
+  minLivingExpensesPerDependant Decimal  @map("min_living_expenses_per_dependant") @db.Decimal(12, 2)
+  maxDebtToIncome               Decimal  @map("max_debt_to_income") @db.Decimal(5, 2)
   /// Inactive lenders are kept for history but left out of new calculations.
-  isActive                      Boolean  @default(true)
+  isActive                      Boolean  @default(true) @map("is_active")
   /// Display order in the comparison.
-  sortOrder                     Int      @default(0)
-  createdAt                     DateTime @default(now())
-  updatedAt                     DateTime @updatedAt
+  sortOrder                     Int      @default(0) @map("sort_order")
+  createdAt                     DateTime @default(now()) @map("created_at")
+  updatedAt                     DateTime @updatedAt @map("updated_at")
+
+  @@map("lenders")
 }
 
 /// A named client scenario: the inputs a broker entered, plus the results at save time.
@@ -43,8 +51,9 @@ model Scenario {
   input      Json
   /// BorrowingComparison computed by the server when the scenario was last saved.
   comparison Json
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
   @@index([updatedAt])
+  @@map("scenarios")
 }

@@ -66,6 +66,9 @@ jobs:
       - name: Unit tests (incl. the brief's 9 reference cases)
         run: pnpm --filter @bp/api test
 
+      - name: Web unit tests
+        run: pnpm --filter @bp/web test
+
       - name: End-to-end API tests
         run: pnpm --filter @bp/api test:e2e
 

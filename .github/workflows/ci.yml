@@ -58,6 +58,9 @@ jobs:
       - name: Type-check
         run: |
           pnpm --filter @bp/api exec tsc --noEmit -p tsconfig.json
+          # Next generates route types (e.g. LayoutProps) into .next/types during dev/build;
+          # a fresh checkout has none, so generate them before type-checking.
+          pnpm --filter @bp/web exec next typegen
           pnpm --filter @bp/web exec tsc --noEmit
 
       - name: Lint

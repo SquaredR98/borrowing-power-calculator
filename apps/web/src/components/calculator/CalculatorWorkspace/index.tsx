@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowLeft, FolderOpen, MessageSquare, Plus, Save } from 'lucide-react';
+import { ArrowLeft, FolderOpen, MessageSquare, Plus, Save, SlidersHorizontal } from 'lucide-react';
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { BorrowingComparison, ClientInput, FieldError, Scenario } from '@bp/shared';
@@ -10,7 +11,7 @@ import { ResultsPanel } from '@/components/results/ResultsPanel';
 import { SaveScenarioDialog, type SaveMode } from '@/components/scenarios/SaveScenarioDialog';
 import { ScenariosSheet } from '@/components/scenarios/ScenariosSheet';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { api, ApiError } from '@/lib/api';
@@ -195,6 +196,14 @@ export function CalculatorWorkspace() {
           <Button variant="ghost" size="sm" onClick={newClient} aria-label="New client">
             <Plus aria-hidden /> New
           </Button>
+          <Link
+            href="/admin"
+            className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+            aria-label="Lender rules"
+            title="Lender rules"
+          >
+            <SlidersHorizontal aria-hidden />
+          </Link>
         </header>
         {error && (
           <Alert variant="destructive" className={styles.mobileError}>

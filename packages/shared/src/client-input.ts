@@ -14,7 +14,7 @@ import { z } from 'zod';
 export const MAX_AMOUNT = 100_000_000;
 
 /** "is required" when the field was left blank, "must be a number" for anything else. */
-const numberError = (label: string) => (issue: { input: unknown }) =>
+export const numberError = (label: string) => (issue: { input: unknown }) =>
   issue.input === undefined ? `${label} is required` : `${label} must be a number`;
 
 const money = (label: string) =>

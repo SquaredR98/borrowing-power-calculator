@@ -13,10 +13,11 @@ A web app that shows how much a property investor can borrow from three lenders,
 | Saved scenarios: save, list, reopen, edit, recalculate                                            | ✅                                                                                       |
 | AI assistant: tool calling for every number, numbers shown, in scope, graceful failure, keys safe | ✅                                                                                       |
 | Docker image, GitHub Actions build and deploy                                                     | ✅ pipeline ready; live once hosting accounts are connected                              |
-| Tests (Vitest)                                                                                    | ✅ 62 unit + 25 end-to-end                                                               |
+| Tests (Vitest)                                                                                    | ✅ 85 unit + 39 end-to-end                                                               |
 | Stretch: logging for every AI call                                                                | ✅                                                                                       |
 | Stretch: evaluation set (10 questions + scoring script)                                           | ✅ 10/10 on three runs with the local model ([apps/api/evals](apps/api/evals/README.md)) |
-| Stretch: admin screen, PDF export                                                                 | ❌ not done (see Known gaps)                                                             |
+| Stretch: admin screen for lender rules                                                            | ✅ `/admin`: anyone can view; adding, editing and retiring need the admin token          |
+| Stretch: PDF export                                                                               | ❌ not done (see Known gaps)                                                             |
 
 ---
 
@@ -54,7 +55,11 @@ docker run -p 4000:4000 -e DATABASE_URL="postgresql://bp:bp@host.docker.internal
 
 On start the container applies migrations, adds any missing lenders, then serves the API.
 
-**Adding a lender (no code change):** lender rules live in the `lenders` table, so a new lender is one insert. It then appears everywhere: the comparison cards, the breakdown, saved scenarios and the assistant.
+**Adding a lender (no code change):** lender rules live in the `lenders` table, so a new lender is a new row. It then appears everywhere: the comparison cards, the breakdown, saved scenarios and the assistant.
+
+The easiest way is the **Lender rules** screen at `/admin` (the sliders icon in the calculator's header). Anyone can view the rules; to add, edit, retire or reactivate a lender, set `ADMIN_TOKEN` in `apps/api/.env` (16+ characters), restart the API, and enter the token on the screen. It is kept in that tab's memory only. On Render the token is generated for you (copy it from the dashboard). Without a token configured, the screen is read-only.
+
+Or with SQL:
 
 ```bash
 docker exec borrowing-power-db-1 psql -U bp -d borrowing_power -c "
@@ -64,7 +69,7 @@ docker exec borrowing-power-db-1 psql -U bp -d borrowing_power -c "
   VALUES ('lender-d', 'Lender D', 5.99, 3.0, 80, 3.0, 2600, 3800, 950, 6.5, 3, now());"
 ```
 
-Retire a lender without deleting it: `UPDATE lenders SET is_active = false WHERE id = 'lender-d';`. You can also edit rows in a browser with `npx prisma studio` (run in `apps/api`).
+Retire a lender without deleting it: `UPDATE lenders SET is_active = false WHERE id = 'lender-d';` (or **Retire** on the admin screen). There is deliberately no delete: retired lenders stay readable, and saved scenarios keep a snapshot of the rules they were calculated with.
 
 ---
 
@@ -73,13 +78,14 @@ Retire a lender without deleting it: `UPDATE lenders SET is_active = false WHERE
 ```
 apps/web  (Next.js 16)  ──HTTP──►  apps/api  (NestJS 12)  ──►  PostgreSQL (Prisma 7)
 form · results · chat              validation · calculator              lenders · scenarios
-formats numbers only               scenarios · AI assistant
+lender rules screen (/admin)       scenarios · AI assistant
+formats numbers only               admin (token-guarded writes)
         └──────────── packages/shared: zod input schema + types ────────────┘
 ```
 
 - **All maths lives in the API.** The calculator (`apps/api/src/lib/calculator/`) is a set of pure functions, one per step of the brief, with no framework or database code. The HTTP endpoint and the AI tools both call it through one service.
 - **The API is layered**, and lint enforces the direction: `modules/` (controllers, services) → `data/` (repositories, mappers, the only code that touches the database) → `lib/`, `utils/` (reusable code with no Nest or database knowledge).
-- **The web app** is a single screen: the form as a sidebar, results on the right, the chat beside or over the results. Each component is a folder with `index.tsx` and a `styles.module.css` that uses Tailwind via `@apply`.
+- **The web app** is one main screen: the form as a sidebar, results on the right, the chat beside or over the results. A second page, `/admin`, shows and edits the lender rules. Each component is a folder with `index.tsx` and a `styles.module.css` that uses Tailwind via `@apply`.
 
 **Stack:** TypeScript everywhere · Next.js 16, React 19, Tailwind 4, shadcn/ui · NestJS 12 · Prisma 7, PostgreSQL 17 · zod 4 · Vitest · Anthropic SDK and Ollama · Docker · GitHub Actions · Render, Vercel, Neon.
 
@@ -97,6 +103,7 @@ formats numbers only               scenarios · AI assistant
 
 - **snake_case in the database, camelCase in TypeScript** via `@map`/`@@map`. The switch was done with a hand-written migration that renames tables and columns, because Prisma's generated version would have dropped them.
 - **Lender rules are `Decimal` columns** (6.09 stored exactly), mapped to numbers in one place, so the calculator never depends on Prisma. `isActive` and `sortOrder` allow retiring and reordering lenders.
+- **The admin screen guards writes, not reads.** The rules are already public through `/api/lenders`, so viewing is open; every change needs the `x-admin-token` header, checked on the server in constant time. With no token configured, changes are refused (403) rather than allowed. Input is validated with the same shared schema in the form and the API, including "at most 2 decimal places", so the database never silently rounds a rate. _Trade-off:_ one shared token, not user accounts; fine for a single broker office, but production would use real sign-in, roles and an audit log of who changed which rule.
 - **Scenarios store the inputs and results as JSON.** A new client input needs no migration, and stored inputs are re-validated when read. _Trade-off:_ you can't query inside scenarios (e.g. "all clients earning over $150k").
 - **The server always recalculates when a scenario is saved.** The browser sends only a name and inputs; results sent by a client are ignored (tested).
 
@@ -171,26 +178,27 @@ I built this with **Claude Code** (Anthropic) in VS Code. Honestly: **Claude wro
 - **Incomes are combined** for all applicants, as the brief's inputs suggest; there's no per-applicant breakdown.
 - **Credit cards:** the input is the total _limit_, not the balance owed (the brief's commitment rule is a share of the limit).
 - **The assistant's "what helps most" changes** are a fixed set (pay off loans, close cards, 10% lower expenses, 10% higher income, a 30-year term), tried one at a time.
-- **Adding a lender is a data operation, not a UI feature.** The brief requires lenders to be addable "without changing code"; storing the rules in the database meets that, and a lender is added with an SQL insert, Prisma Studio or the seed (see "Adding a lender" above). An admin screen is listed in the brief as an optional stretch goal and isn't built.
+- **Adding a lender is a data operation.** The brief requires lenders to be addable "without changing code"; storing the rules in the database meets that. The admin screen (a stretch goal) is a convenience on top: it writes the same rows an SQL insert would.
 - **New lenders, not new kinds of rule.** "Without changing code" is taken to mean a new lender using the existing rule types (rate, buffer, rental share, card commitment, living-expense minimums, DTI). A new _kind_ of rule, such as a minimum assessment-rate floor, changes the calculation, so it needs a migration and a code change.
 
 ---
 
 ## Known gaps and what I'd do next
 
-| Gap                                                                                                             | Next step                                                                                    |
-| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Stretch goals not done: admin screen for lender rules, PDF export                                               | Admin screen protected by a server-side admin token; PDF generated from the server's numbers |
-| The AI evaluation isn't in CI (it needs a real model)                                                           | Run it nightly against Claude with a CI-held key, and fail on a score drop                   |
-| Money as floats                                                                                                 | Integer cents or a decimal library throughout the calculator                                 |
-| No warning when net monthly income × 12 exceeds gross annual (a likely typo)                                    | A non-blocking hint under the field                                                          |
-| When gross income is 0, a lender card's reason says "existing debts exceed the DTI cap"                         | Distinguish "no income to lend against"                                                      |
-| Editing the form after a result doesn't flag the results as stale, and Save stores the last _calculated_ inputs | A "details changed, recalculate" banner                                                      |
-| No web unit tests (logic is tested in the API)                                                                  | Vitest for the web, starting with the money input parser                                     |
-| The assistant endpoint isn't rate limited; answers aren't streamed                                              | `@nestjs/throttler`; server-sent events                                                      |
-| Chat history isn't saved with a scenario                                                                        | Store it alongside the scenario                                                              |
-| The scenario list has no search or pagination, and concurrent edits are last-write-wins                         | Query + paging; reject stale updates with 409                                                |
-| The Docker image is ~870 MB (the Prisma CLI is kept for start-up migrations)                                    | Run migrations as a one-off job                                                              |
-| Render's free tier sleeps after ~15 min idle (~50 s cold start)                                                 | A paid instance, or a keep-alive ping                                                        |
-| End-to-end tests use the development database (they clean up after themselves)                                  | A dedicated test database                                                                    |
-| GitHub Actions are pinned to major versions                                                                     | Pin to commit SHAs                                                                           |
+| Gap                                                                                                             | Next step                                                                      |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Stretch goal not done: PDF export                                                                               | A PDF generated from the server's numbers                                      |
+| The admin screen uses one shared token and keeps no history of rule changes                                     | Real sign-in with roles, and an audit table of who changed which rule and when |
+| The AI evaluation isn't in CI (it needs a real model)                                                           | Run it nightly against Claude with a CI-held key, and fail on a score drop     |
+| Money as floats                                                                                                 | Integer cents or a decimal library throughout the calculator                   |
+| No warning when net monthly income × 12 exceeds gross annual (a likely typo)                                    | A non-blocking hint under the field                                            |
+| When gross income is 0, a lender card's reason says "existing debts exceed the DTI cap"                         | Distinguish "no income to lend against"                                        |
+| Editing the form after a result doesn't flag the results as stale, and Save stores the last _calculated_ inputs | A "details changed, recalculate" banner                                        |
+| No web unit tests (logic is tested in the API)                                                                  | Vitest for the web, starting with the money input parser                       |
+| The assistant endpoint isn't rate limited; answers aren't streamed                                              | `@nestjs/throttler`; server-sent events                                        |
+| Chat history isn't saved with a scenario                                                                        | Store it alongside the scenario                                                |
+| The scenario list has no search or pagination, and concurrent edits are last-write-wins                         | Query + paging; reject stale updates with 409                                  |
+| The Docker image is ~870 MB (the Prisma CLI is kept for start-up migrations)                                    | Run migrations as a one-off job                                                |
+| Render's free tier sleeps after ~15 min idle (~50 s cold start)                                                 | A paid instance, or a keep-alive ping                                          |
+| End-to-end tests use the development database (they clean up after themselves)                                  | A dedicated test database                                                      |
+| GitHub Actions are pinned to major versions                                                                     | Pin to commit SHAs                                                             |

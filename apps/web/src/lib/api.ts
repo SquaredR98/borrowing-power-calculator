@@ -1,11 +1,15 @@
 import {
+  ADMIN_TOKEN_HEADER,
   ANTHROPIC_KEY_HEADER,
+  type AdminLender,
   type AssistantChatRequest,
   type AssistantReply,
   type AssistantStatus,
   type BorrowingComparison,
   type ClientInput,
   type FieldError,
+  type LenderCreate,
+  type LenderUpdate,
   type SaveScenarioRequest,
   type Scenario,
   type ScenarioSummary,
@@ -42,6 +46,14 @@ function isValidationError(body: unknown): body is ValidationErrorResponse {
   );
 }
 
+function hasMessage(body: unknown): body is { message: string } {
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    typeof (body as { message?: unknown }).message === 'string'
+  );
+}
+
 function isAssistantError(body: unknown): body is { code: string; message: string } {
   return (
     typeof body === 'object' &&
@@ -69,6 +81,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (response.status === 400 && isValidationError(body)) {
     throw new ApiError('Some details need fixing.', 400, body.errors);
+  }
+  // A duplicate lender id or name: the message, plus the field so the form can mark it.
+  if (response.status === 409 && isValidationError(body)) {
+    throw new ApiError(body.message, 409, body.errors);
+  }
+  // Admin token missing, wrong (401) or not configured on the server (403).
+  if ((response.status === 401 || response.status === 403) && hasMessage(body)) {
+    throw new ApiError(body.message, response.status);
   }
   // Assistant errors carry their own readable message and a code.
   if (isAssistantError(body)) throw new ApiError(body.message, response.status, [], body.code);
@@ -106,5 +126,23 @@ export const api = {
     request<{ valid: boolean }>('/assistant/check-key', {
       method: 'POST',
       headers: { [ANTHROPIC_KEY_HEADER]: anthropicKey },
+    }),
+
+  /** Every lender, including retired ones. Reading needs no token. */
+  listAdminLenders: () => request<AdminLender[]>('/admin/lenders'),
+  /** 204 if the admin token is right; throws ApiError 401/403 otherwise. */
+  checkAdminToken: (token: string) =>
+    request<void>('/admin/check', { method: 'POST', headers: { [ADMIN_TOKEN_HEADER]: token } }),
+  createLender: (body: LenderCreate, token: string) =>
+    request<AdminLender>('/admin/lenders', {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { [ADMIN_TOKEN_HEADER]: token },
+    }),
+  updateLender: (id: string, body: LenderUpdate, token: string) =>
+    request<AdminLender>(`/admin/lenders/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+      headers: { [ADMIN_TOKEN_HEADER]: token },
     }),
 };

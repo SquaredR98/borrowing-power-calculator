@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { DataModule } from './data/data.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
 import { AssistantModule } from './modules/assistant/assistant.module.js';
 import { CalculatorModule } from './modules/calculator/calculator.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -21,6 +22,7 @@ import { ScenariosModule } from './modules/scenarios/scenarios.module.js';
     CalculatorModule,
     ScenariosModule,
     AssistantModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

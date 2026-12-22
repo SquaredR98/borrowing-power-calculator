@@ -21,6 +21,14 @@ const EnvSchema = z.object({
         .map((o) => o.trim().replace(/\/$/, '')) // "https://x.app/" → "https://x.app"
         .filter(Boolean),
     ),
+  /**
+   * Secret that unlocks the admin endpoints (changing lender rules). Leave unset to keep
+   * admin editing switched off. At least 16 characters; generate one, never reuse a password.
+   */
+  ADMIN_TOKEN: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().min(16, 'ADMIN_TOKEN must be at least 16 characters').optional(),
+  ),
   /** Shown by /api/health so deployments can be verified. Render sets RENDER_GIT_COMMIT itself. */
   APP_VERSION: z.string().optional(),
   RENDER_GIT_COMMIT: z.string().optional(),

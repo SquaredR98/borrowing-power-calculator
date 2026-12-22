@@ -1,0 +1,48 @@
+/* LenderFormDialog. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+/* Wider than the default dialog, and scrolls on short screens. */
+.content {
+  @apply max-h-[90dvh] overflow-y-auto sm:max-w-2xl;
+}
+
+.form {
+  @apply grid gap-4;
+}
+
+/* Two columns when there's room, one on phones. */
+.fields {
+  @apply grid gap-4 sm:grid-cols-2;
+}
+
+.field {
+  @apply grid content-start gap-1.5;
+}
+
+.mono {
+  @apply font-mono read-only:bg-muted read-only:text-muted-foreground;
+}
+
+.hint {
+  @apply block text-xs text-muted-foreground;
+}
+
+.error {
+  @apply text-xs text-destructive;
+}
+
+.rootError {
+  @apply rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive;
+}
+
+.checkbox {
+  @apply flex items-start gap-2 self-end sm:col-span-2;
+}
+
+.checkboxInput {
+  @apply mt-0.5 size-4 accent-primary;
+}
+
+.checkboxLabel {
+  @apply block text-sm font-medium;
+}

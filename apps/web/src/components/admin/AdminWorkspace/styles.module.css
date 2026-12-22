@@ -1,0 +1,36 @@
+/* AdminWorkspace. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+/* grid-cols-1 is minmax(0, 1fr): without it the wide table would stretch the page sideways. */
+.page {
+  @apply mx-auto grid w-full max-w-6xl grid-cols-1 content-start gap-5 px-4 py-6 sm:px-6;
+}
+
+.header {
+  @apply flex flex-wrap items-start gap-3;
+}
+
+/* Phones: back link and Add button share the top row, the title goes underneath. */
+.titleBlock {
+  @apply order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-auto;
+}
+
+.headerSpacer {
+  @apply flex-1 sm:hidden;
+}
+
+.title {
+  @apply text-xl font-semibold tracking-tight;
+}
+
+.subtitle {
+  @apply text-sm text-muted-foreground;
+}
+
+.notice {
+  @apply rounded-md bg-primary/10 px-3 py-2 text-sm;
+}
+
+.loading {
+  @apply text-sm text-muted-foreground;
+}

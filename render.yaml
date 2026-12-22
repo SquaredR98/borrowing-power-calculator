@@ -22,3 +22,7 @@ services:
         value: ''
       - key: ANTHROPIC_MODEL
         value: claude-opus-5-5
+      # Unlocks the /admin lender editor. Render generates a random value once;
+      # copy it from the dashboard when you need it. Delete the variable to turn editing off.
+      - key: ADMIN_TOKEN
+        generateValue: true

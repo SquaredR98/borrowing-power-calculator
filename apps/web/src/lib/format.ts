@@ -23,9 +23,13 @@ export function formatCurrencyCents(amount: number): string {
   return audCents.format(amount);
 }
 
-/** 12800 → "12,800" (for inputs, no $ sign). */
+/**
+ * 12800 → "12,800" (for inputs, no $ sign). Keeps every decimal that was typed,
+ * so an input never shows a rounded value that differs from what will be sent
+ * (6.095 stays 6.095, and the "at most 2 decimal places" error makes sense).
+ */
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-AU', { maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat('en-AU', { maximumFractionDigits: 10 }).format(value);
 }
 
 /** 6.09 → "6.09%", 3 → "3%" */

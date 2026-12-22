@@ -1,0 +1,51 @@
+/* LendersTable. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+/* The table keeps its columns and scrolls sideways on narrow screens. */
+.scroller {
+  @apply overflow-x-auto rounded-lg border bg-card;
+}
+
+.table {
+  @apply w-full min-w-[56rem] border-collapse text-sm;
+}
+
+.caption {
+  @apply border-b px-4 py-2 text-left text-xs text-muted-foreground;
+}
+
+.th {
+  @apply border-b px-3 py-2 text-left text-xs font-medium text-muted-foreground;
+}
+
+.thNum {
+  @apply border-b px-3 py-2 text-right text-xs font-medium text-muted-foreground;
+}
+
+.row {
+  @apply border-b last:border-b-0;
+}
+
+.retired {
+  @apply bg-muted/40 text-muted-foreground;
+}
+
+.lenderCell {
+  @apply flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-2.5 text-left font-normal;
+}
+
+.name {
+  @apply font-medium;
+}
+
+.id {
+  @apply font-mono text-xs text-muted-foreground;
+}
+
+.td {
+  @apply px-3 py-2.5 text-right whitespace-nowrap tabular-nums;
+}
+
+.actions {
+  @apply px-3 py-2 text-right whitespace-nowrap;
+}

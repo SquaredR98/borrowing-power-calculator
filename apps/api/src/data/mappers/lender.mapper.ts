@@ -1,4 +1,4 @@
-import type { LenderRules } from '@bp/shared';
+import type { AdminLender, LenderRules } from '@bp/shared';
 
 import type { Lender } from '../generated/prisma/client.js';
 
@@ -19,5 +19,15 @@ export function toLenderRules(row: Lender): LenderRules {
     minLivingExpensesCouple: row.minLivingExpensesCouple.toNumber(),
     minLivingExpensesPerDependant: row.minLivingExpensesPerDependant.toNumber(),
     maxDebtToIncome: row.maxDebtToIncome.toNumber(),
+  };
+}
+
+/** Database row → what the admin screen shows: the rules plus status, order and last change. */
+export function toAdminLender(row: Lender): AdminLender {
+  return {
+    ...toLenderRules(row),
+    isActive: row.isActive,
+    sortOrder: row.sortOrder,
+    updatedAt: row.updatedAt.toISOString(),
   };
 }

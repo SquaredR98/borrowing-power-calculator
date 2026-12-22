@@ -141,8 +141,10 @@ jobs:
     needs: [test, docker]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Secrets and variables below come from the "production" environment
+    # (GitHub → Settings → Environments → production); repository-level ones work too.
+    environment: production
     env:
-      # Set in GitHub → Settings → Secrets and variables → Actions.
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}

@@ -8,7 +8,15 @@ import { limitLabel, limitReason } from '../limit';
 import styles from './styles.module.css';
 
 /** One lender's headline: maximum borrowing, repayment, and what limited it. */
-export function LenderCard({ result, isBest }: { result: LenderResult; isBest: boolean }) {
+export function LenderCard({
+  result,
+  isBest,
+  grossAnnualIncome,
+}: {
+  result: LenderResult;
+  isBest: boolean;
+  grossAnnualIncome: number;
+}) {
   const zero = result.maxBorrowing === 0;
   return (
     <article
@@ -49,7 +57,7 @@ export function LenderCard({ result, isBest }: { result: LenderResult; isBest: b
         >
           {limitLabel(result)}
         </Badge>
-        <p className={styles.reason}>{limitReason(result)}</p>
+        <p className={styles.reason}>{limitReason(result, grossAnnualIncome)}</p>
       </div>
     </article>
   );

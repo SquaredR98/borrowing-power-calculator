@@ -59,6 +59,7 @@ export function ResultsPanel({ comparison, input, stale }: ResultsPanelProps) {
               key={r.lenderId}
               result={r}
               isBest={comparison.bestLenderIds.includes(r.lenderId)}
+              grossAnnualIncome={input.grossAnnualIncome}
             />
           ))}
         </div>

@@ -2,7 +2,7 @@
 @reference "../../../app/globals.css";
 
 .figure {
-  @apply border bg-background text-xs;
+  @apply overflow-hidden rounded-md border bg-background text-xs;
 }
 
 .caption {

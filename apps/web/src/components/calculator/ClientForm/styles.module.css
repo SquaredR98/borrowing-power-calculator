@@ -28,7 +28,7 @@
 
 /* Single / Couple segment; the hidden radio inside drives the checked and focus styles. */
 .toggleOption {
-  @apply -ml-px flex h-8 cursor-pointer items-center gap-2 border px-2.5 font-normal capitalize first:ml-0 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:z-10 has-data-checked:border-foreground has-data-checked:bg-foreground has-data-checked:text-background;
+  @apply -ml-px flex h-8 cursor-pointer items-center gap-2 border px-2.5 font-normal capitalize first:ml-0 first:rounded-l-md last:rounded-r-md has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:z-10 has-data-checked:border-primary has-data-checked:bg-primary has-data-checked:text-primary-foreground;
 }
 
 .visuallyHidden {

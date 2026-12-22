@@ -3,7 +3,7 @@
 
 /* Scrolls sideways on small screens; the first column stays put. */
 .wrapper {
-  @apply overflow-x-auto border;
+  @apply overflow-x-auto rounded-lg border;
 }
 
 .table {
@@ -65,11 +65,11 @@
 
 /* The limit that set this lender's maximum. */
 .cellApplied {
-  @apply bg-foreground/[0.06] font-semibold;
+  @apply bg-primary/10 font-semibold;
 }
 
 .appliedTag {
-  @apply ml-1.5 text-[10px] tracking-wide uppercase;
+  @apply ml-1.5 text-[10px] tracking-wide text-primary uppercase;
 }
 
 .note {

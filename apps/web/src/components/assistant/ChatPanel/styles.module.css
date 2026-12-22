@@ -42,11 +42,11 @@
 }
 
 .suggestion {
-  @apply border bg-background px-3 py-2 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50;
+  @apply rounded-md border bg-background px-3 py-2 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .question {
-  @apply ml-8 bg-foreground px-3 py-2 text-sm text-background;
+  @apply ml-8 rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground;
 }
 
 .errorBody {
@@ -67,7 +67,7 @@
 
 /* Shown when the answer has numbers that did not come from the calculator. */
 .warning {
-  @apply flex gap-1.5 border border-amber-500/50 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+  @apply flex gap-1.5 rounded-md border border-amber-500/50 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200;
 }
 
 .warningIcon {
@@ -91,5 +91,5 @@
 }
 
 .textarea {
-  @apply min-h-0 flex-1 resize-none border bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50;
+  @apply min-h-0 flex-1 resize-none rounded-md border bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50;
 }

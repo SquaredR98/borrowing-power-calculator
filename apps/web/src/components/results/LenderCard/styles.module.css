@@ -3,11 +3,11 @@
 
 /* Modifiers (best, muted) are declared after the base class so they win where they overlap. */
 .card {
-  @apply relative flex flex-col gap-4 border bg-card p-4 @3xl:p-5;
+  @apply relative flex flex-col gap-4 rounded-lg border bg-card p-4 @3xl:p-5;
 }
 
 .best {
-  @apply border-foreground ring-1 ring-foreground;
+  @apply border-primary ring-1 ring-primary;
 }
 
 .header {

@@ -84,7 +84,7 @@
 }
 
 .empty {
-  @apply grid min-h-[60dvh] place-items-center border border-dashed p-8 text-center;
+  @apply grid min-h-[60dvh] place-items-center rounded-lg border border-dashed p-8 text-center;
 }
 
 .emptyInner {

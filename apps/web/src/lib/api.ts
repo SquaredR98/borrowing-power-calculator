@@ -64,6 +64,32 @@ function isAssistantError(body: unknown): body is { code: string; message: strin
   );
 }
 
+/**
+ * True if a secret (the broker's API key) may be sent to this API address:
+ * only over HTTPS, or to this computer during development (http://localhost).
+ */
+export function isSafeForSecrets(apiUrl: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(apiUrl);
+    if (protocol === 'https:') return true;
+    return protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Refuses to send a key over an unencrypted connection (e.g. a mistyped http:// API address). */
+function assertSafeForKey(): void {
+  if (!isSafeForSecrets(API_URL)) {
+    throw new ApiError(
+      'For your safety, your API key is only sent over a secure (HTTPS) connection.',
+      0,
+      [],
+      'insecure_transport',
+    );
+  }
+}
+
 /** Sends the request; network failures and timeouts become a readable ApiError. */
 async function send(path: string, init?: RequestInit): Promise<Response> {
   try {
@@ -131,19 +157,23 @@ export const api = {
 
   assistantStatus: () => request<AssistantStatus>('/assistant/status'),
   /** The key (if any) goes in a header for this one request; it is never stored. */
-  askAssistant: (body: AssistantChatRequest, anthropicKey?: string) =>
-    request<AssistantReply>('/assistant/chat', {
+  askAssistant: (body: AssistantChatRequest, anthropicKey?: string) => {
+    if (anthropicKey) assertSafeForKey();
+    return request<AssistantReply>('/assistant/chat', {
       method: 'POST',
       body: JSON.stringify(body),
       headers: anthropicKey ? { [ANTHROPIC_KEY_HEADER]: anthropicKey } : undefined,
       // Slightly longer than the server's own deadline, so the server's message wins.
       signal: AbortSignal.timeout(100_000),
-    }),
-  checkAnthropicKey: (anthropicKey: string) =>
-    request<{ valid: boolean }>('/assistant/check-key', {
+    });
+  },
+  checkAnthropicKey: (anthropicKey: string) => {
+    assertSafeForKey();
+    return request<{ valid: boolean }>('/assistant/check-key', {
       method: 'POST',
       headers: { [ANTHROPIC_KEY_HEADER]: anthropicKey },
-    }),
+    });
+  },
 
   /**
    * The comparison as a PDF, built and calculated by the server.

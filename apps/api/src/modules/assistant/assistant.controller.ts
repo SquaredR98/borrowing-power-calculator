@@ -7,6 +7,7 @@ import {
   HttpCode,
   Post,
   UseFilters,
+  UseGuards,
 } from '@nestjs/common';
 import type { z } from 'zod';
 
@@ -17,6 +18,7 @@ import {
   type AssistantStatus,
 } from '@bp/shared';
 
+import { SecureKeyTransportGuard } from '../../common/secure-key-transport.guard.js';
 import { AssistantService } from './assistant.service.js';
 import { LlmErrorFilter } from './llm-error.filter.js';
 import { LlmProviderFactory } from './llm-provider.factory.js';
@@ -47,6 +49,7 @@ export class AssistantController {
   /** Ask a question about a scenario. Optional header: the broker's own Anthropic key. */
   @Post('chat')
   @HttpCode(200)
+  @UseGuards(SecureKeyTransportGuard)
   chat(
     @Body({ schema: AssistantChatRequestSchema }) body: ChatBody,
     @Headers(ANTHROPIC_KEY_HEADER) key?: string,
@@ -57,6 +60,7 @@ export class AssistantController {
   /** Check a broker's key before they start chatting (costs no tokens). */
   @Post('check-key')
   @HttpCode(200)
+  @UseGuards(SecureKeyTransportGuard)
   async checkKey(@Headers(ANTHROPIC_KEY_HEADER) key?: string): Promise<{ valid: boolean }> {
     const apiKey = readKey(key);
     if (!apiKey) throw new BadRequestException('Send the key in the x-anthropic-api-key header');

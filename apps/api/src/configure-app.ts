@@ -10,7 +10,11 @@ export function configureApp(app: INestApplication, webOrigins: string[]): INest
   app.setGlobalPrefix('api');
   app.useGlobalPipes(createValidationPipe());
   // Only the web front end(s) may call the API from a browser.
-  app.enableCors({ origin: webOrigins });
+  app.enableCors({
+    origin: webOrigins,
+    // Lets the web app read the PDF's suggested file name (browsers hide it cross-origin otherwise).
+    exposedHeaders: ['Content-Disposition'],
+  });
   app.enableShutdownHooks();
   return app;
 }

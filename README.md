@@ -13,11 +13,11 @@ A web app that shows how much a property investor can borrow from three lenders,
 | Saved scenarios: save, list, reopen, edit, recalculate                                            | ✅                                                                                       |
 | AI assistant: tool calling for every number, numbers shown, in scope, graceful failure, keys safe | ✅                                                                                       |
 | Docker image, GitHub Actions build and deploy                                                     | ✅ pipeline ready; live once hosting accounts are connected                              |
-| Tests (Vitest)                                                                                    | ✅ 85 unit + 39 end-to-end                                                               |
+| Tests (Vitest)                                                                                    | ✅ 103 unit + 44 end-to-end                                                              |
 | Stretch: logging for every AI call                                                                | ✅                                                                                       |
 | Stretch: evaluation set (10 questions + scoring script)                                           | ✅ 10/10 on three runs with the local model ([apps/api/evals](apps/api/evals/README.md)) |
 | Stretch: admin screen for lender rules                                                            | ✅ `/admin`: anyone can view; adding, editing and retiring need the admin token          |
-| Stretch: PDF export                                                                               | ❌ not done (see Known gaps)                                                             |
+| Stretch: PDF export                                                                               | ✅ **Download PDF** on the results: built and calculated by the server                   |
 
 ---
 
@@ -80,6 +80,7 @@ apps/web  (Next.js 16)  ──HTTP──►  apps/api  (NestJS 12)  ──►  P
 form · results · chat              validation · calculator              lenders · scenarios
 lender rules screen (/admin)       scenarios · AI assistant
 formats numbers only               admin (token-guarded writes)
+                                   PDF report
         └──────────── packages/shared: zod input schema + types ────────────┘
 ```
 
@@ -103,6 +104,7 @@ formats numbers only               admin (token-guarded writes)
 
 - **snake_case in the database, camelCase in TypeScript** via `@map`/`@@map`. The switch was done with a hand-written migration that renames tables and columns, because Prisma's generated version would have dropped them.
 - **Lender rules are `Decimal` columns** (6.09 stored exactly), mapped to numbers in one place, so the calculator never depends on Prisma. `isActive` and `sortOrder` allow retiring and reordering lenders.
+- **The PDF is built on the server.** `POST /api/reports/borrowing-power` takes the inputs, recalculates with the same `CalculatorService` as the screen, and lays the results out with PDFKit: summary, the ten inputs, every step per lender with the applied limit highlighted, and the rules each lender used. The report's text is built by a pure function and unit-tested as strings, separately from the drawing. _Trade-offs:_ PDFKit's built-in Helvetica keeps the file tiny (about 4 KB) and needs no font files or headless browser, but only covers Latin-1, so a lender name in another script wouldn't print; and a report for a reopened scenario uses today's lender rules, like pressing Calculate.
 - **The admin screen guards writes, not reads.** The rules are already public through `/api/lenders`, so viewing is open; every change needs the `x-admin-token` header, checked on the server in constant time. With no token configured, changes are refused (403) rather than allowed. Input is validated with the same shared schema in the form and the API, including "at most 2 decimal places", so the database never silently rounds a rate. _Trade-off:_ one shared token, not user accounts; fine for a single broker office, but production would use real sign-in, roles and an audit log of who changed which rule.
 - **Scenarios store the inputs and results as JSON.** A new client input needs no migration, and stored inputs are re-validated when read. _Trade-off:_ you can't query inside scenarios (e.g. "all clients earning over $150k").
 - **The server always recalculates when a scenario is saved.** The browser sends only a name and inputs; results sent by a client are ignored (tested).
@@ -187,7 +189,6 @@ I built this with **Claude Code** (Anthropic) in VS Code. Honestly: **Claude wro
 
 | Gap                                                                                                             | Next step                                                                      |
 | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Stretch goal not done: PDF export                                                                               | A PDF generated from the server's numbers                                      |
 | The admin screen uses one shared token and keeps no history of rule changes                                     | Real sign-in with roles, and an audit table of who changed which rule and when |
 | The AI evaluation isn't in CI (it needs a real model)                                                           | Run it nightly against Claude with a CI-held key, and fail on a score drop     |
 | Money as floats                                                                                                 | Integer cents or a decimal library throughout the calculator                   |

@@ -10,6 +10,7 @@ import {
   type FieldError,
   type LenderCreate,
   type LenderUpdate,
+  type ReportRequest,
   type SaveScenarioRequest,
   type Scenario,
   type ScenarioSummary,
@@ -62,10 +63,10 @@ function isAssistantError(body: unknown): body is { code: string; message: strin
   );
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
+/** Sends the request; network failures and timeouts become a readable ApiError. */
+async function send(path: string, init?: RequestInit): Promise<Response> {
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    return await fetch(`${API_URL}${path}`, {
       ...init,
       headers: { 'content-type': 'application/json', ...init?.headers },
     });
@@ -75,25 +76,37 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
   }
+}
 
+/** Turns an error response (always JSON from this API) into an ApiError a user can read. */
+async function toApiError(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
-  if (response.ok) return body as T;
-
   if (response.status === 400 && isValidationError(body)) {
-    throw new ApiError('Some details need fixing.', 400, body.errors);
+    return new ApiError('Some details need fixing.', 400, body.errors);
   }
   // A duplicate lender id or name: the message, plus the field so the form can mark it.
   if (response.status === 409 && isValidationError(body)) {
-    throw new ApiError(body.message, 409, body.errors);
+    return new ApiError(body.message, 409, body.errors);
   }
   // Admin token missing, wrong (401) or not configured on the server (403).
   if ((response.status === 401 || response.status === 403) && hasMessage(body)) {
-    throw new ApiError(body.message, response.status);
+    return new ApiError(body.message, response.status);
   }
   // Assistant errors carry their own readable message and a code.
-  if (isAssistantError(body)) throw new ApiError(body.message, response.status, [], body.code);
-  if (response.status === 404) throw new ApiError('That scenario no longer exists.', 404);
-  throw new ApiError('Something went wrong on our side. Please try again.', response.status);
+  if (isAssistantError(body)) return new ApiError(body.message, response.status, [], body.code);
+  if (response.status === 404) return new ApiError('That scenario no longer exists.', 404);
+  return new ApiError('Something went wrong on our side. Please try again.', response.status);
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await send(path, init);
+  if (!response.ok) throw await toApiError(response);
+  return (await response.json().catch(() => null)) as T;
+}
+
+/** The file name the server suggests in Content-Disposition, if any. */
+function filenameFrom(response: Response): string | undefined {
+  return /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1];
 }
 
 export const api = {
@@ -127,6 +140,22 @@ export const api = {
       method: 'POST',
       headers: { [ANTHROPIC_KEY_HEADER]: anthropicKey },
     }),
+
+  /**
+   * The comparison as a PDF, built and calculated by the server.
+   * Returns the file and the name the server suggests for it.
+   */
+  downloadReport: async (body: ReportRequest): Promise<{ file: Blob; filename: string }> => {
+    const response = await send('/reports/borrowing-power', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) throw await toApiError(response);
+    return {
+      file: await response.blob(),
+      filename: filenameFrom(response) ?? 'borrowing-power.pdf',
+    };
+  },
 
   /** Every lender, including retired ones. Reading needs no token. */
   listAdminLenders: () => request<AdminLender[]>('/admin/lenders'),

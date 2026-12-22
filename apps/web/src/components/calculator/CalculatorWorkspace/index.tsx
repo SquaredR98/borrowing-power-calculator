@@ -1,6 +1,14 @@
 'use client';
 
-import { ArrowLeft, FolderOpen, MessageSquare, Plus, Save, SlidersHorizontal } from 'lucide-react';
+import {
+  ArrowLeft,
+  FileDown,
+  FolderOpen,
+  MessageSquare,
+  Plus,
+  Save,
+  SlidersHorizontal,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -67,6 +75,7 @@ export function CalculatorWorkspace() {
   const [step, setStep] = useState<MobileStep>('form');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   /** Assistant panel: docked beside the results on wide screens (≥1536px), a slide-over sheet below that. */
   const [chatOpen, setChatOpen] = useState(false);
   /** The broker's own Anthropic key: memory only, never persisted (DECISIONS D27). */
@@ -143,6 +152,33 @@ export function CalculatorWorkspace() {
   }
 
   /** Saves the inputs behind the results on screen. Returns an error message, or nothing on success. */
+  /**
+   * Downloads the results as a PDF. The server recalculates from the inputs and builds
+   * the file; the browser only saves it.
+   */
+  async function downloadPdf() {
+    if (!calculation) return;
+    setDownloading(true);
+    setError(null);
+    try {
+      const { file, filename } = await api.downloadReport({
+        input: calculation.input,
+        name: scenario?.name,
+      });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      // Give the browser a moment to start the download before releasing the file.
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not create the PDF. Please try again.');
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   async function save(name: string, mode: SaveMode): Promise<string | void> {
     if (!calculation) return 'Calculate first, then save.';
     const body = { name, input: calculation.input };
@@ -260,6 +296,9 @@ export function CalculatorWorkspace() {
                   aria-pressed={chatOpen}
                 >
                   <MessageSquare aria-hidden /> Ask about this scenario
+                </Button>
+                <Button variant="outline" onClick={() => void downloadPdf()} disabled={downloading}>
+                  <FileDown aria-hidden /> {downloading ? 'Preparing PDF…' : 'Download PDF'}
                 </Button>
                 <Button
                   variant={!scenario || unsavedChanges ? 'default' : 'outline'}

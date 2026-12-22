@@ -21,6 +21,13 @@ export function money(amount: number, withCents = false): string {
   return (withCents ? cents : whole).format(amount);
 }
 
+const plain = new Intl.NumberFormat('en-AU', { maximumFractionDigits: 2 });
+
+/** 6.09 → "6.09%", 3 → "3%". */
+export function percent(pct: number): string {
+  return `${plain.format(pct)}%`;
+}
+
 /** 38000 → "+$38,000"; -5000 → "-$5,000"; 0 → "+$0". */
 export function signedMoney(amount: number): string {
   return `${amount < 0 ? '-' : '+'}${whole.format(Math.abs(amount))}`;

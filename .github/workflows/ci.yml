@@ -118,6 +118,9 @@ jobs:
           curl -fs -X POST localhost:4000/api/calculate -H 'content-type: application/json' \
             -d '{"applicantType":"single","dependants":0,"netMonthlyIncome":7500,"grossAnnualIncome":130000,"rentalMonthlyIncome":0,"declaredMonthlyExpenses":2200,"existingMonthlyRepayments":0,"existingLoanBalances":0,"creditCardLimits":10000}' \
             | tee /tmp/case1.json | grep -q '"maxBorrowing":607000'
+          # The PDF export works inside the image (PDFKit reads its font files at runtime)
+          curl -fs -X POST localhost:4000/api/reports/borrowing-power -H 'content-type: application/json'             -d '{"input":{"applicantType":"single","dependants":0,"netMonthlyIncome":7500,"grossAnnualIncome":130000,"rentalMonthlyIncome":0,"declaredMonthlyExpenses":2200,"existingMonthlyRepayments":0,"existingLoanBalances":0,"creditCardLimits":10000}}'             -o /tmp/report.pdf
+          head -c 5 /tmp/report.pdf | grep -q '%PDF-'
         # On failure, show what the container printed.
       - if: failure()
         run: docker logs api || true

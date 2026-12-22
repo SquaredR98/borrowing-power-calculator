@@ -6,6 +6,7 @@ import { AssistantModule } from './modules/assistant/assistant.module.js';
 import { CalculatorModule } from './modules/calculator/calculator.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { LendersModule } from './modules/lenders/lenders.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { ScenariosModule } from './modules/scenarios/scenarios.module.js';
 
 /**
@@ -23,6 +24,7 @@ import { ScenariosModule } from './modules/scenarios/scenarios.module.js';
     ScenariosModule,
     AssistantModule,
     AdminModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}

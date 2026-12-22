@@ -1,13 +1,36 @@
 /* BreakdownTable. Tailwind utilities via @apply; plain CSS only where no utility exists. */
 @reference "../../../app/globals.css";
 
-/* Scrolls sideways on small screens; the first column stays put. */
+.container {
+  @apply grid gap-3;
+}
+
+/* Phones only: choose which lender's column to show. */
+.picker {
+  @apply grid grid-flow-col gap-0 overflow-hidden rounded-md border md:hidden;
+}
+
+.pick {
+  @apply min-w-0 truncate border-r px-2 py-2 text-sm font-medium text-muted-foreground last:border-r-0;
+}
+
+.pickActive {
+  @apply bg-primary text-primary-foreground;
+}
+
+/* From md up the table keeps its full width and scrolls sideways if it must;
+   on phones it shows one lender, so it fits without scrolling. */
 .wrapper {
   @apply overflow-x-auto rounded-lg border;
 }
 
 .table {
-  @apply w-full min-w-[560px] border-collapse text-sm;
+  @apply w-full border-collapse text-sm md:min-w-[560px];
+}
+
+/* A lender column other than the one picked: hidden on phones only. */
+.otherLender {
+  @apply max-md:hidden;
 }
 
 .visuallyHidden {

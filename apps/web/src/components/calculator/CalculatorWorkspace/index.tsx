@@ -26,7 +26,8 @@ import { api, ApiError } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-import { ClientForm } from '../ClientForm';
+import { ClientForm, EXAMPLE_CLIENT } from '../ClientForm';
+import { EmptyState } from '../EmptyState';
 import styles from './styles.module.css';
 
 /** Which step a phone shows. Desktop always shows both side by side. */
@@ -131,6 +132,12 @@ export function CalculatorWorkspace() {
     setFormSeed((seed) => ({ key: seed.key + 1 }));
     setStep('form');
     setScenarioInUrl(null);
+  }
+
+  /** "Try an example client": fills the form with reference case 2 and calculates it. */
+  function tryExample() {
+    setFormSeed((seed) => ({ key: seed.key + 1, values: EXAMPLE_CLIENT }));
+    void calculate(EXAMPLE_CLIENT);
   }
 
   async function calculate(input: ClientInput): Promise<FieldError[] | void> {
@@ -316,15 +323,7 @@ export function CalculatorWorkspace() {
                 stale={submitting}
               />
             ) : (
-              <div className={styles.empty}>
-                <div className={styles.emptyInner}>
-                  <p className={styles.emptyTitle}>No results yet</p>
-                  <p className={styles.emptyText}>
-                    Fill in the client&apos;s details and press Calculate, load the example, or open
-                    a saved scenario.
-                  </p>
-                </div>
-              </div>
+              <EmptyState onTryExample={tryExample} onOpenScenarios={() => setSheetOpen(true)} />
             )}
           </div>
         </div>

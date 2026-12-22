@@ -9,6 +9,7 @@ import {
   type ClientInput,
   type FieldError,
   type LenderCreate,
+  type LenderRules,
   type LenderUpdate,
   type ReportRequest,
   type SaveScenarioRequest,
@@ -110,6 +111,9 @@ function filenameFrom(response: Response): string | undefined {
 }
 
 export const api = {
+  /** The active lenders and their rules (GET /api/lenders). */
+  lenders: () => request<LenderRules[]>('/lenders'),
+
   calculate: (input: ClientInput) =>
     request<BorrowingComparison>('/calculate', { method: 'POST', body: JSON.stringify(input) }),
 

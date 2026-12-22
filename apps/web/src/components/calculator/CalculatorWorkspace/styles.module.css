@@ -84,22 +84,6 @@
   @apply text-xs text-muted-foreground;
 }
 
-.empty {
-  @apply grid min-h-[60dvh] place-items-center rounded-lg border border-dashed p-8 text-center;
-}
-
-.emptyInner {
-  @apply max-w-sm;
-}
-
-.emptyTitle {
-  @apply font-medium;
-}
-
-.emptyText {
-  @apply mt-1 text-sm text-muted-foreground;
-}
-
 /* Chat docked beside the results on wide screens (>= 1536px). */
 .dockedChat {
   @apply w-[24rem] shrink-0 border-l xl:w-[26rem];

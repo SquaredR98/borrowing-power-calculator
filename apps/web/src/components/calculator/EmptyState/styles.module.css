@@ -1,0 +1,54 @@
+/* EmptyState. Tailwind utilities via @apply; plain CSS only where no utility exists. */
+@reference "../../../app/globals.css";
+
+.empty {
+  @apply grid min-h-[60dvh] content-center justify-items-center gap-10 rounded-lg border border-dashed px-6 py-10 text-center;
+}
+
+.intro {
+  @apply grid max-w-lg justify-items-center gap-3;
+}
+
+.title {
+  @apply text-2xl font-semibold tracking-tight;
+}
+
+.text {
+  @apply text-sm text-muted-foreground;
+}
+
+.actions {
+  @apply mt-2 flex flex-wrap justify-center gap-2;
+}
+
+.preview {
+  @apply grid w-full max-w-2xl gap-3;
+}
+
+.previewHeading {
+  @apply text-xs font-semibold tracking-wider text-muted-foreground uppercase;
+}
+
+.lenders {
+  @apply grid gap-3 sm:grid-cols-3;
+}
+
+.lender {
+  @apply rounded-lg border bg-card p-4 text-left;
+}
+
+.lenderName {
+  @apply font-medium;
+}
+
+.facts {
+  @apply mt-3 grid grid-cols-3 gap-2;
+}
+
+.factLabel {
+  @apply text-[11px] text-muted-foreground;
+}
+
+.factValue {
+  @apply text-sm font-medium tabular-nums;
+}
